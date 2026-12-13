@@ -221,7 +221,7 @@ def check_braille(ctx):
         x1, y1 = ctx.to_px(rr + 1, b - 1)
         col = GREEN if r["match"] else PINK
         dr.rectangle([x0, y0, x1, y1], outline=col, width=3)
-        txt = f'read "{r["read"]}"' + ("" if r["match"] else f' ≠ "{r["on_plate"]}"')
+        txt = f'read "{r["read"]}"' + ("" if r["match"] else f', expected "{r["on_plate"]}"')
         dr.text((x0, y1 + 3), txt, fill=col, font=f)
     im.save(os.path.join(ctx.out, "overlay_braille.png"))
     n_ok = sum(r["match"] for r in results)
