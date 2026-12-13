@@ -28,7 +28,7 @@ export default async function Rules() {
           <ol className="rules" reversed>
             {rules.map((r) => (
               <li key={r.n} className="glass pad rule-card" id={`rule-${r.n}`}>
-                <div className="rule-n" aria-label={`Rule ${r.n}`}>#{r.n}</div>
+                <div className="rule-n" aria-label={`Rule ${r.id ?? r.n}`}>{r.id ?? `#${r.n}`}</div>
                 <div className="stack" style={{ ["--gap" as string]: "10px" }}>
                   <p style={{ fontSize: "1.12rem", lineHeight: 1.45 }}>{r.text}</p>
                   {r.note ? <blockquote>“{r.note}”</blockquote> : null}
@@ -37,8 +37,8 @@ export default async function Rules() {
                       <div className="row">
                         <span className="eyebrow">Regression test</span>
                         {r.status === "compiled" && r.validated ? <StatusChip status="PASS">Compiled into a check</StatusChip>
-                          : r.status === "not_checkable" || r.checkable === false ? <span className="chip">Written rule only</span>
-                          : r.status ? <StatusChip status="BLOCKED">Check rejected</StatusChip> : null}
+                          : r.status === "not_checkable" || r.checkable === false ? <span className="chip">Not checkable by machine · prose only</span>
+                          : r.status ? <StatusChip status="BLOCKED">Prose only · the check could not be proven</StatusChip> : null}
                         {r.code_url && r.validated ? <a className="task-id" href={r.code_url} target="_blank" rel="noreferrer">{r.id ?? `L${r.n}`}.py</a> : null}
                         {r.compiler?.credits ? <span className="muted" style={{ fontSize: "0.8rem" }}>{Math.round(r.compiler.credits / 1000)}k Factory credits to compile</span> : null}
                       </div>
@@ -54,9 +54,15 @@ export default async function Rules() {
                         r.sweep.pending ? <p className="muted" style={{ fontSize: "0.9rem" }}>Sweeping the library with this check now…</p> : (
                           <div className="stack" style={{ ["--gap" as string]: "6px", fontSize: "0.9rem" }}>
                             <p>
-                              <strong>Swept {r.sweep.checked ?? 0} library plate{r.sweep.checked === 1 ? "" : "s"}:</strong> {r.sweep.passed ?? 0} pass{r.sweep.not_applicable ? ` (${r.sweep.not_applicable} where the rule does not apply)` : ""}, {r.sweep.violated?.length ?? 0} violate it
+                              <strong>Re-checked {r.sweep.checked ?? 0} library plate{r.sweep.checked === 1 ? "" : "s"}:</strong> {r.sweep.passed ?? 0} pass{r.sweep.not_applicable ? ` (${r.sweep.not_applicable} where the rule does not apply)` : ""}, {r.sweep.violated?.length ?? 0} violate it
                               {r.sweep.violated?.length ? (r.sweep.dry ? " (reported only)." : " and were reopened by themselves.") : "."}
                             </p>
+                            {r.sweep.violated?.length ? (
+                              <p className="row" style={{ ["--gap" as string]: "6px" }}>
+                                <span className="muted">Board traces of the reopened plates:</span>
+                                {r.sweep.violated.map((id) => <Link key={id} className="chip FAIL" href={`/trace/${encodeURIComponent(id)}`}>{titleOf(id)}</Link>)}
+                              </p>
+                            ) : null}
                             {(r.sweep.results ?? []).filter((x) => x.status === "FAIL").map((x) => (
                               <p key={x.plate}><StatusChip status="FAIL" /> <Link href={`/plate/${encodeURIComponent(x.plate)}`}>{titleOf(x.plate)}</Link>{x.v ? ` v${x.v}` : ""}: <span className="mono">{x.measured}</span></p>
                             ))}
@@ -64,7 +70,7 @@ export default async function Rules() {
                         )
                       ) : null}
                       {code[r.n] ? (
-                        <details>
+                        <details open={r.n === rules.find((x) => code[x.n])?.n}>
                           <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.9rem", minHeight: 32 }}>Read the check the droid wrote</summary>
                           <div className="diff" role="region" aria-label={`Code for rule ${r.id ?? r.n}`} tabIndex={0} style={{ marginTop: 8, maxHeight: 420, overflowY: "auto" }}>
                             {String(code[r.n]).replace(/\n$/, "").split("\n").map((line, i) => <div key={i}><span aria-hidden="true" /><span>{line || " "}</span></div>)}

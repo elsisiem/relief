@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-type Result = { kind: "approved"; message: string } | { kind: "sent"; message: string; rule?: { n: number; text: string } } | null;
+type Result = { kind: "approved"; message: string } | { kind: "sent"; message: string; rule?: { n: number; text: string; id?: string } } | null;
 
 export function Decision({ plateId, version, canDecide, verdict, children }: { plateId: string; version: number; canDecide: boolean; verdict?: string | null; children?: React.ReactNode }) {
   const [mode, setMode] = useState<"idle" | "note">("idle");
@@ -17,7 +17,7 @@ export function Decision({ plateId, version, canDecide, verdict, children }: { p
     setBusy(true); setErr(null);
     try {
       const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string; message?: string; rule?: { n: number; text: string } };
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string; message?: string; rule?: { n: number; text: string; id?: string } };
       if (!r.ok || !j.ok) throw new Error(j.error ?? `Could not reach the Board (${r.status}). Nothing was changed; try again.`);
       setResult(path.includes("approve") ? { kind: "approved", message: j.message ?? "Approved." } : { kind: "sent", message: j.message ?? "Sent back.", rule: j.rule });
       router.refresh();
@@ -39,7 +39,7 @@ export function Decision({ plateId, version, canDecide, verdict, children }: { p
           </>
         ) : (
           <>
-            <strong>Sent back to the tracer{result.rule ? `. Your note became learned rule #${result.rule.n}` : ""}.</strong>
+            <strong>Sent back to the tracer{result.rule ? `. Your note became ${result.rule.id?.startsWith("D") ? "demo rule" : "learned rule"} ${result.rule.id ?? `#${result.rule.n}`}` : ""}.</strong>
             {result.rule ? <span>“{result.rule.text}”</span> : null}
             <span className="muted">{result.message} <Link href="/rules">See all learned rules</Link></span>
           </>

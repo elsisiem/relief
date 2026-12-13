@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { Evidence } from "@/lib/types";
+import type { Check, Evidence } from "@/lib/types";
 import { StatusChip } from "./Chips";
 
 export function EvidenceTable({ evidence, version }: { evidence: Evidence; version: number }) {
@@ -11,19 +11,14 @@ export function EvidenceTable({ evidence, version }: { evidence: Evidence; versi
     if (open && dlg.current && !dlg.current.open) dlg.current.showModal();
   }, [open]);
   const passed = evidence.checks.filter((c) => c.status === "PASS").length;
-  return (
-    <>
-      <table className="ev">
-        <caption className="sr-only">Evidence for version {version}: {passed} of {evidence.checks.length} checks passed.</caption>
-        <thead>
-          <tr><th scope="col">Result</th><th scope="col">Check</th><th scope="col">Measured</th><th scope="col">Rule it is held to</th><th scope="col">Overlay</th></tr>
-        </thead>
-        <tbody>
-          {evidence.checks.map((c) => (
+  const isLearned = (c: Check) => /^rule_/i.test(c.id) || /learned/i.test(String(c.group ?? ""));
+  const standard = evidence.checks.filter((c) => !isLearned(c));
+  const learned = evidence.checks.filter(isLearned);
+  const renderRow = (c: Check) => (
             <tr key={c.id} className={c.status}>
               <td className="c-status"><StatusChip status={c.status} /></td>
               <th scope="row" className="check c-name" style={{ textAlign: "left", padding: undefined }}>{c.name || c.id}</th>
-              <td className="measured c-measured">{c.measured ?? "–"}</td>
+              <td className="measured c-measured">{c.applicable === false ? <span className="muted">Does not apply to this plate. </span> : null}{c.measured ?? "–"}</td>
               <td className="cite c-rule">{c.rule ?? "–"}</td>
               <td className="c-img">
                 {c.image ? (
@@ -34,7 +29,20 @@ export function EvidenceTable({ evidence, version }: { evidence: Evidence; versi
                 ) : <span className="muted" aria-hidden="true">–</span>}
               </td>
             </tr>
-          ))}
+  );
+  return (
+    <>
+      <table className="ev">
+        <caption className="sr-only">Evidence for version {version}: {passed} of {evidence.checks.length} checks passed.</caption>
+        <thead>
+          <tr><th scope="col">Result</th><th scope="col">Check</th><th scope="col">Measured</th><th scope="col">Rule it is held to</th><th scope="col">Overlay</th></tr>
+        </thead>
+        <tbody>
+          {standard.map(renderRow)}
+          {learned.length ? (
+            <tr className="ev-group"><th scope="colgroup" colSpan={5}>Learned rules: checks compiled from a teacher’s send-back notes</th></tr>
+          ) : null}
+          {learned.map(renderRow)}
         </tbody>
       </table>
       <dialog ref={dlg} className="lightbox" onClose={() => setOpen(null)} onClick={(e) => { if (e.target === dlg.current) dlg.current?.close(); }} aria-label={open ? `Overlay: ${open.name}` : "Overlay"}>
