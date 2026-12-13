@@ -1,0 +1,47 @@
+{
+  "verdict": "FAIL",
+  "checks": [
+    {
+      "id": "braille_readback",
+      "status": "PASS",
+      "evidence": "evidence.json reports 5/5 labels read back exactly from 72 heightmap dots. overlay_braille.png shows green boxes that read \"graph y=x^2-4\", \"y\", \"x\", \"-2\" and \"2\". In braille.json, on_plate equals the intended text for every label. The UEB codes are correct: minus is dots 5 then 3-6 (⠐⠤), equals is ⠐⠶, and the superscript indicator is ⠔."
+    },
+    {
+      "id": "dot_geometry",
+      "status": "PASS",
+      "evidence": "evidence.json measures base diameter 1.59 mm (5-95%: 1.56-1.60), height 0.74 mm, dot pitch 2.40 mm and cell pitch 6.40 mm. All are inside the ADA 703.3.3 limits of 1.5-1.6, 0.6-0.9, 2.3-2.5 and 6.1-7.6 mm. overlay_braille.png shows evenly spaced dots."
+    },
+    {
+      "id": "separation",
+      "status": "PASS",
+      "evidence": "evidence.json reports 0 violations over 10 features, with nothing closer than 3.5 mm. overlay_separation.png shows the same result. The closest pair I checked is the bottom of the x = -3 tick (about y 498 px) and the top of the \"-2\" label (about 512 px). At about 4.1 px/mm that gap is about 3.4 mm, which is still at least 3.2 mm."
+    },
+    {
+      "id": "fingertip",
+      "status": "PASS",
+      "evidence": "evidence.json reports 1 object felt, as expected, with 0 merges. overlay_fingertip.png shows axes, curve and markers as one connected object (#1), which matches p.expect(features=1). The Braille labels are not counted. Note that the blurred view shows no separate bump at x = -2, x = 2 or the vertex (see meaning)."
+    },
+    {
+      "id": "fidelity",
+      "status": "PASS",
+      "evidence": "evidence.json reports 0.00 mm keypoint error, and overlay_fidelity_plate.png circles the curve at both intercepts and the vertex. I also checked this myself in preview.png. The x ticks sit at px 122, 220, 317, 415, 512, 610, 707, 805 and 902 for x = -4 to 4. The curve crosses the axis at px 317 and 707 (x = -2 and 2). The vertex is at y 600 px, which is 2 y-ticks below the axis, so y = -4. The curve ends at y 160 px, which works out to about 12. All of this matches original_for_review.png. One caveat: overlay_fidelity.png is misregistered, with the cyan y-axis at about x = -0.3 and the cyan vertex at about -4.8. The teacher should not read that image as a shape error."
+    },
+    {
+      "id": "printable",
+      "status": "PASS",
+      "evidence": "evidence.json reports a watertight mesh of 34,608 triangles, 250.0 x 180.0 x 2.70 mm, which fits the 256 mm bed. It estimates about 85 g of PLA and about 188 min. preview.png shows a single complete plate."
+    },
+    {
+      "id": "meaning",
+      "status": "FAIL",
+      "evidence": "Most of the meaning carries over. The parabola, axes from -4 to 4 and -6 to 12, and the intercepts at plus and minus 2 match original_for_review.png, the -2 and 2 values the question needs are present, and nothing is invented. However, the key-point markers that R2 requires cannot really be told apart by touch. In preview.png and fingertip.png the intercepts at px (317,490) and (707,490) and the vertex at (512,600) look like plain line crossings with no visible dot. In heightmap.npy (0.2 mm/px), the markers peak at 1.2 mm while the lines are 1.0 mm, so they rise only 0.2 mm above the lines. In a 5 mm window, the area above 1.1 mm is only 1.2 mm² at each intercept and 1.1 mm² at the vertex. An r = 1.8 mm disc should give about 10.2 mm². For comparison, the plain axis crossing has 10.6 mm² raised and the left intercept has 16.4 mm², so the markers add only a small, low bump. A smaller concern for the teacher: the \"-2\" label spans x of about -3.2 to -2.1, under the gap between the -3 and -2 ticks, so a student could tie it to the -3 tick."
+    },
+    {
+      "id": "rules",
+      "status": "PASS",
+      "evidence": "R1: gridlines, colour, the caption number and the vertex note are all removed. R4: there are no area textures, and there are 3 line types (curve 1.4 mm, axes, ticks). R5: labels are horizontal and clear of lines (overlay_separation.png), and everything fits inside a 10 mm margin (the title bbox ends at y 168.18 of 170 mm). R6: only the title is longer than 8 cells (17 cells), and it is the title, not an object label. R7: there are 9 x ticks and 10 y ticks, and only -2 and 2 carry values. R8: the title is top-left and expect(features=1) is declared. The skill has no learned rules yet."
+    }
+  ],
+  "next_action": "Tracer: make the intercept and vertex markers clearly felt. Rebuild them as larger, taller dots on the line crossings, then rerun the engine and check fingertip.png for a visible bump at x = -2, x = 2 and (0, -4).",
+  "feedback_for_tracer": "R2 key-point markers can't really be felt. In heightmap.npy, p.point(r=1.8) peaks at only 1.2 mm against 1.0 mm lines, and the area above 1.1 mm is about 1.2 mm² instead of the roughly 10 mm² an r = 1.8 mm disc should give. preview.png and fingertip.png show no dot at (-2,0), (2,0) or (0,-4). Use a radius of about 2.5-3 mm and a flat top at least 0.5 mm above the line height, so each marker is clearly wider and taller than a plain crossing. Optionally, move the \"-2\" and \"2\" labels so they are centred directly below their intercepts (still at least 3.2 mm from the curve and ticks), so \"-2\" does not sit under the -3 tick."
+}

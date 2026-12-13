@@ -1,0 +1,127 @@
+{
+ "verdict": "FAIL",
+ "checks": [
+  {
+   "id": "braille_readback",
+   "name": "Braille read-back from the mesh",
+   "status": "FAIL",
+   "measured": "4/5 labels read back exactly from 72 dots found in the heightmap; mismatches: \"graph y = x^2 - 4\" read as \"graph y\"; 2 unlabelled dot groups: '= x^2', '- 4'",
+   "rule": "UEB Grade 1: dots detected in the final heightmap → cells → back-translated must equal the label",
+   "image": "overlay_braille.png",
+   "details": [
+    {
+     "label": "-2",
+     "on_plate": "-2",
+     "read": "-2",
+     "match": true,
+     "bbox": [
+      50.35,
+      47.83,
+      73.5,
+      54.17
+     ],
+     "cluster": 5
+    },
+    {
+     "label": "2",
+     "on_plate": "2",
+     "read": "2",
+     "match": true,
+     "bbox": [
+      176.5,
+      47.83,
+      186.85,
+      54.17
+     ],
+     "cluster": 6
+    },
+    {
+     "label": "x",
+     "on_plate": "x",
+     "read": "x",
+     "match": true,
+     "bbox": [
+      224.0,
+      56.83,
+      227.95,
+      63.17
+     ],
+     "cluster": 4
+    },
+    {
+     "label": "y",
+     "on_plate": "y",
+     "read": "y",
+     "match": true,
+     "bbox": [
+      123.03,
+      144.82,
+      126.98,
+      151.18
+     ],
+     "cluster": 3
+    },
+    {
+     "label": "graph y = x^2 - 4",
+     "on_plate": "graph y = x^2 - 4",
+     "read": "graph y",
+     "match": false,
+     "bbox": [
+      12.0,
+      161.82,
+      143.95,
+      168.18
+     ],
+     "cluster": 0
+    }
+   ]
+  },
+  {
+   "id": "dot_geometry",
+   "name": "Braille dot geometry",
+   "status": "PASS",
+   "measured": "72 dots: base Ø median 1.59 mm (5–95%: 1.56–1.60), height 0.74–0.74 mm, dot pitch 2.40 mm, cell pitch 6.40 mm (n=15); line pitch n/a (single-line labels)",
+   "rule": "ADA 703.3.3: base 1.5-1.6 mm, height 0.6-0.9 mm, dot pitch 2.3-2.5 mm, cell pitch 6.1-7.6 mm (±0.05 mm measurement tolerance at 0.2 mm/px)",
+   "image": "overlay_braille.png"
+  },
+  {
+   "id": "separation",
+   "name": "Feature separation",
+   "status": "PASS",
+   "measured": "0 violations over 10 features; no separate features within 3.5 mm",
+   "rule": "BANA/APH tactile guidelines: distinct features ≥ 3.2 mm (1/8 in) apart; lines may touch/cross; Braille ≥ 3.2 mm from everything but its own leader",
+   "image": "overlay_separation.png"
+  },
+  {
+   "id": "fingertip",
+   "name": "Fingertip resolution",
+   "status": "PASS",
+   "measured": "1 objects felt (expected 1±0); 0 merge(s)",
+   "rule": "heightmap low-passed to fingertip resolution (Gaussian FWHM 2 mm); countable objects must match the spec and no two separate features may merge",
+   "image": "overlay_fingertip.png"
+  },
+  {
+   "id": "fidelity",
+   "name": "Fidelity to the original",
+   "status": "PASS",
+   "measured": "keypoints on the drawn curve: vertex 0.00 mm, x-intercept left 0.00 mm, x-intercept right 0.00 mm; plate outline vs original ink: 90% of outline within 3% of the figure size",
+   "rule": "graphs: worksheet keypoints (vertex, intercepts) within 1 mm of the drawn curve at plate scale; others: traced outline overlaid on the original for a person",
+   "image": "overlay_fidelity.png",
+   "kind": "graph"
+  },
+  {
+   "id": "printable",
+   "name": "3D printable",
+   "status": "PASS",
+   "measured": "watertight, 34,620 triangles, 1.7 MB, 250.0×180.0×2.70 mm (fits a 256 mm bed), ≈85 g PLA, ≈188 min print",
+   "rule": "closed 2-manifold mesh, fits 256×256 mm bed; PLA 1.24 g/cm³ solid; rough time at 7 mm³/s",
+   "image": "preview.png",
+   "grams": 85.0,
+   "minutes": 188,
+   "watertight": true
+  }
+ ],
+ "summary": "FAIL: braille_readback — 4/5 labels read back exactly from 72 dots found in the heightmap; mismatches: \"graph y = x^2 - 4\" read as \"graph y\"; 2 u",
+ "feedback_for_tracer": "Braille label \"graph y = x^2 - 4\" reads back as \"graph y\": keep it ≥3.2 mm clear of lines/textures and other labels",
+ "seconds": 1.6
+}

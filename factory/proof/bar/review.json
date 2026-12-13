@@ -1,0 +1,47 @@
+{
+  "verdict": "BLOCKED",
+  "checks": [
+    {
+      "id": "braille_readback",
+      "status": "PASS",
+      "evidence": "evidence.json: 12/12 labels read back exactly from 122 dots (2,4,6,8,10,12,dog,cat,fish,bird,rabbit,students). braille.json on_plate equals text for every label. overlay_braille.png was not opened because this check was not in doubt."
+    },
+    {
+      "id": "dot_geometry",
+      "status": "PASS",
+      "evidence": "Base diameter median 1.55 mm (5-95%: 1.55-1.59), height 0.74-0.75 mm, dot pitch 2.40 mm, cell pitch 6.40 mm. All values are inside the ADA 703.3.3 ranges of 1.5-1.6, 0.6-0.9, 2.3-2.5 and 6.1-7.6 mm."
+    },
+    {
+      "id": "separation",
+      "status": "PASS",
+      "evidence": "0 violations over 18 features. Cross-check against braille.json bboxes: the '10' and '12' labels end at x=39.3 and the y axis is at x=45 (5.7 mm gap). The bar labels sit at y=17.8-24.2 and the baseline is at y=30 (5.8 mm gap). 'students' starts at y=166.8 and the axis top is at y=160 (6.8 mm gap). All gaps are at least 3.2 mm."
+    },
+    {
+      "id": "fingertip",
+      "status": "PASS",
+      "evidence": "1 object felt, 1 expected, 0 merges. In fingertip.png the axes and the 5 bars read as one connected shape, with the Braille cells still separate."
+    },
+    {
+      "id": "fidelity",
+      "status": "BLOCKED",
+      "evidence": "The engine reports BLOCKED: only 20% of the original's ink is covered, against a 30% threshold. overlay_fidelity.png shows a failed registration. The cyan plate outline is scaled to about 0.6x and shifted: its y axis lands at x of about 185 px inside the Dog bar, and its tallest bar tops out near the value 8.2 on the original. So this metric cannot be trusted either way. The misalignment comes from how the overlay was registered, not from the drawn content."
+    },
+    {
+      "id": "printable",
+      "status": "PASS",
+      "evidence": "Watertight mesh, 44,194 triangles, 250.0x180.0x2.50 mm, fits the 256 mm bed, about 91 g of PLA, about 202 min to print."
+    },
+    {
+      "id": "meaning",
+      "status": "PASS",
+      "evidence": "original_for_review.png shows Dog 12, Cat 9, Fish 5, Bird 3, Rabbit 2. figure.py DATA has the same values. In preview.png there are 12 y ticks at a 1-unit interval, about 44 px apart. The Dog bar top is level with the top tick at y of about 82 px (12). The Cat bar top is at about 214 px, which is the 9th tick (3 ticks below 12). A student can count 12-9=3 by touch. All five pet labels and the even tick values are present and read back correctly. Nothing is invented. The title 'favourite pets in class 7b' is on the key page."
+    },
+    {
+      "id": "rules",
+      "status": "PASS",
+      "evidence": "R1: colour, gridlines, the 'Figure 2' caption and the x-axis title are removed. R4: one texture (solid) and 3 line types. R6: the longest label, 'students', is 8 cells, so no key is needed, and braille.json key=[] is consistent. R7: 12 ticks, which is the maximum allowed; bar gaps are 0.4 units, about 15.6 mm. R5: labels are horizontal and clear of lines. No learned rules are recorded."
+    }
+  ],
+  "next_action": "Teacher: overlay_fidelity.png is misregistered (the plate is shrunk to about 0.6x and offset), so the fidelity check is not meaningful. Compare preview.png with the original by eye. The bars match 12/9/5/3/2 against the 1-unit ticks. If the teacher agrees, override the fidelity BLOCKED. The engine's fidelity registration for bar charts should also be fixed.",
+  "feedback_for_tracer": ""
+}

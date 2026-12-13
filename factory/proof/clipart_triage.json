@@ -1,0 +1,13 @@
+{
+  "decision": "DESCRIBE",
+  "kind": "decorative",
+  "title": "Sunny day clip-art",
+  "reason": "R1 decorative: clip-art with no content needed for any question is described in words, not embossed.",
+  "key_facts": [
+    "Text: \"Have a sunny day of learning!\"",
+    "Smiling cartoon sun",
+    "Pencil"
+  ],
+  "description": "Decorative clip-art of a smiling sun above a pencil, with the text \"Have a sunny day of learning!\"",
+  "question_for_teacher": ""
+}

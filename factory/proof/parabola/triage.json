@@ -1,0 +1,17 @@
+{
+  "decision": "MAKE",
+  "kind": "graph",
+  "title": "y = x² − 4",
+  "reason": "The question needs the student to find where the curve crosses the x-axis, and this is a simple function graph that can be rebuilt from its equation (R2), with raised point markers on the intercepts and vertex and no background grid (R1).",
+  "key_facts": [
+    "y = x^2 - 4",
+    "x from -4 to 4; y from -6 to 12",
+    "x-intercepts at (-2, 0) and (2, 0)",
+    "vertex at (0, -4)",
+    "endpoints (-4, 12) and (4, 12)",
+    "axes labelled x and y",
+    "text in image: \"Figure 1. Graph of y = x² − 4\", \"vertex (0, -4)\""
+  ],
+  "description": "Figure 1, titled \"Graph of y = x² − 4\", shows an upward-opening parabola on x and y axes. The curve comes down from (-4, 12), crosses the x-axis at (-2, 0), reaches its lowest point at the vertex (0, -4), rises to cross the x-axis again at (2, 0), and ends at (4, 12). The two crossings and the vertex are marked with dots, and the vertex is labelled \"vertex (0, -4)\".",
+  "question_for_teacher": ""
+}

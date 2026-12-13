@@ -1,0 +1,51 @@
+{
+  "figure": "factory/samples/worksheet-1/fig3_animal_cell.png",
+  "state": "awaiting_approval",
+  "total_ms": 374040,
+  "factory_credits": 208122,
+  "steps": [
+    {
+      "step": "triage",
+      "ms": 28435,
+      "decision": "MAKE",
+      "kind": "diagram",
+      "credits": 15366,
+      "session": "d1ec3d95-1153-41ee-8184-182370801bef"
+    },
+    {
+      "step": "trace",
+      "v": 1,
+      "ms": 146445,
+      "ok": true,
+      "error": null,
+      "model": "claude-opus-5-5",
+      "credits": 125966,
+      "session": "dd395526-0474-4f30-9277-eb723cdfcd1b",
+      "reply": "WROTE /home/hatem/sleigh/app/runs/loop-ws1-fig3/figure.py features=5 classes=labelled diagram\n\nI couldn't build or inspect the plate because this run doesn't allow shell commands. So the file has not been parsed or measured by the engine yet. I checked the syntax and the spacing by hand only."
+    },
+    {
+      "step": "build",
+      "v": 1,
+      "ms": 4633,
+      "ok": true,
+      "out": "built /home/hatem/sleigh/app/runs/loop-ws1-fig3/v1 in 3.8s (53696 triangles)"
+    },
+    {
+      "step": "inspect",
+      "v": 1,
+      "ms": 3412,
+      "verdict": "PASS",
+      "failing": []
+    },
+    {
+      "step": "evidence-check",
+      "v": "v1",
+      "ms": 189987,
+      "verdict": "FAIL",
+      "next_action": "Tracer: emboss the Braille title 'animal cell' at the top-left, and emboss a key/legend block (cm cell membrane, cy cytoplasm, mi mitochondrion) inside the plate margins, with 3.2 mm clearance. Then rebuild and re-run the checks.",
+      "credits": 66790,
+      "session": "808bcb82-9c98-4bb8-82c4-406dec767e52"
+    }
+  ],
+  "finished": "2026-12-13T22:41:43.378Z"
+}

@@ -35,8 +35,11 @@ where a rule changed what you drew.
   per axis, never more than 12). Label the axes ("x", "y", or a short name) and only the tick values the question
   needs (usually the ends and zero). Bar charts: bars are separated by >= 3.2 mm gaps, each bar is a textured or
   outlined area on the baseline, category names under bars (keyed if long).
-- **R8 Title and count.** Every plate starts with a short Braille title (top-left), and declares how many
-  separate things the fingertip should find (`p.expect(features=N)`), so the inspector can count them.
+- **R8 Title, key page and count.** The Braille title and the key (keyed labels with their full words) go on the
+  key page that precedes the graphic, as BANA prescribes; the engine puts `p.meta(title=...)` and every key on
+  page 2 of plate.pdf (listed in braille.json). Do not repeat the title as a label on the plate unless there is
+  clear room; keep it short and lower-case. Declare how many separate things the fingertip should find
+  (`p.expect(features=N)`) so the inspector can count them.
 
 ## Learned rules (from teacher send-backs; newest last)
 

@@ -1,0 +1,218 @@
+{
+ "verdict": "BLOCKED",
+ "checks": [
+  {
+   "id": "braille_readback",
+   "name": "Braille read-back from the mesh",
+   "status": "PASS",
+   "measured": "12/12 labels read back exactly from 122 dots found in the heightmap",
+   "rule": "UEB Grade 1: dots detected in the final heightmap → cells → back-translated must equal the label",
+   "image": "overlay_braille.png",
+   "details": [
+    {
+     "label": "2",
+     "on_plate": "2",
+     "read": "2",
+     "match": true,
+     "bbox": [
+      28.95,
+      48.49,
+      39.3,
+      54.84
+     ],
+     "cluster": 6
+    },
+    {
+     "label": "4",
+     "on_plate": "4",
+     "read": "4",
+     "match": true,
+     "bbox": [
+      28.95,
+      70.16,
+      39.3,
+      76.51
+     ],
+     "cluster": 5
+    },
+    {
+     "label": "6",
+     "on_plate": "6",
+     "read": "6",
+     "match": true,
+     "bbox": [
+      28.95,
+      91.83,
+      39.3,
+      98.17
+     ],
+     "cluster": 4
+    },
+    {
+     "label": "8",
+     "on_plate": "8",
+     "read": "8",
+     "match": true,
+     "bbox": [
+      28.95,
+      113.49,
+      39.3,
+      119.84
+     ],
+     "cluster": 3
+    },
+    {
+     "label": "10",
+     "on_plate": "10",
+     "read": "10",
+     "match": true,
+     "bbox": [
+      22.55,
+      135.16,
+      39.3,
+      141.51
+     ],
+     "cluster": 2
+    },
+    {
+     "label": "12",
+     "on_plate": "12",
+     "read": "12",
+     "match": true,
+     "bbox": [
+      22.55,
+      156.82,
+      39.3,
+      163.18
+     ],
+     "cluster": 1
+    },
+    {
+     "label": "dog",
+     "on_plate": "dog",
+     "read": "dog",
+     "match": true,
+     "bbox": [
+      56.12,
+      17.82,
+      72.88,
+      24.18
+     ],
+     "cluster": 7
+    },
+    {
+     "label": "cat",
+     "on_plate": "cat",
+     "read": "cat",
+     "match": true,
+     "bbox": [
+      95.12,
+      17.82,
+      111.88,
+      24.18
+     ],
+     "cluster": 8
+    },
+    {
+     "label": "fish",
+     "on_plate": "fish",
+     "read": "fish",
+     "match": true,
+     "bbox": [
+      130.93,
+      17.82,
+      154.08,
+      24.18
+     ],
+     "cluster": 9
+    },
+    {
+     "label": "bird",
+     "on_plate": "bird",
+     "read": "bird",
+     "match": true,
+     "bbox": [
+      169.93,
+      17.82,
+      193.08,
+      24.18
+     ],
+     "cluster": 10
+    },
+    {
+     "label": "rabbit",
+     "on_plate": "rabbit",
+     "read": "rabbit",
+     "match": true,
+     "bbox": [
+      202.53,
+      17.82,
+      238.47,
+      24.18
+     ],
+     "cluster": 11
+    },
+    {
+     "label": "students",
+     "on_plate": "students",
+     "read": "students",
+     "match": true,
+     "bbox": [
+      45.0,
+      166.82,
+      93.75,
+      173.18
+     ],
+     "cluster": 0
+    }
+   ]
+  },
+  {
+   "id": "dot_geometry",
+   "name": "Braille dot geometry",
+   "status": "PASS",
+   "measured": "122 dots: base Ø median 1.55 mm (5–95%: 1.55–1.59), height 0.74–0.75 mm, dot pitch 2.40 mm, cell pitch 6.40 mm (n=41); line pitch n/a (single-line labels)",
+   "rule": "ADA 703.3.3: base 1.5-1.6 mm, height 0.6-0.9 mm, dot pitch 2.3-2.5 mm, cell pitch 6.1-7.6 mm (±0.05 mm measurement tolerance at 0.2 mm/px)",
+   "image": "overlay_braille.png"
+  },
+  {
+   "id": "separation",
+   "name": "Feature separation",
+   "status": "PASS",
+   "measured": "0 violations over 18 features; no separate features within 3.5 mm",
+   "rule": "BANA/APH tactile guidelines: distinct features ≥ 3.2 mm (1/8 in) apart; lines may touch/cross; Braille ≥ 3.2 mm from everything but its own leader",
+   "image": "overlay_separation.png"
+  },
+  {
+   "id": "fingertip",
+   "name": "Fingertip resolution",
+   "status": "PASS",
+   "measured": "1 objects felt (expected 1±0); 0 merge(s)",
+   "rule": "heightmap low-passed to fingertip resolution (Gaussian FWHM 2 mm); countable objects must match the spec and no two separate features may merge",
+   "image": "overlay_fingertip.png"
+  },
+  {
+   "id": "fidelity",
+   "name": "Fidelity to the original",
+   "status": "BLOCKED",
+   "measured": "plate outline registered onto the original: 100% of the plate lies on original ink, 20% of the original's ink outline is on the plate (±1.5% of image size; BLOCKED if <60% / <30%; text and labels in the original are expected to be missing)",
+   "rule": "graphs: worksheet keypoints (vertex, intercepts) within 1 mm of the drawn curve at plate scale; others: traced outline overlaid on the original for a person",
+   "image": "overlay_fidelity.png",
+   "kind": "chart"
+  },
+  {
+   "id": "printable",
+   "name": "3D printable",
+   "status": "PASS",
+   "measured": "watertight, 44,194 triangles, 2.2 MB, 250.0×180.0×2.50 mm (fits a 256 mm bed), ≈91 g PLA, ≈202 min print",
+   "rule": "closed 2-manifold mesh, fits 256×256 mm bed; PLA 1.24 g/cm³ solid; rough time at 7 mm³/s",
+   "image": "preview.png",
+   "grams": 91.3,
+   "minutes": 202,
+   "watertight": true
+  }
+ ],
+ "summary": "BLOCKED: fidelity — plate outline registered onto the original: 100% of the plate lies on original ink, 20% of the original's ink outline is",
+ "feedback_for_tracer": "traced outline does not follow the original (100% of plate on ink, 20% of original covered); a person should compare overlay_fidelity.png",
+ "seconds": 3.0
+}

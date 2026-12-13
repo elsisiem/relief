@@ -1,0 +1,17 @@
+{
+  "decision": "MAKE",
+  "kind": "diagram",
+  "title": "Animal cell",
+  "reason": "R1/R2: this is a simple labelled diagram with 5 parts that carries the content the question needs, so it can be rebuilt from its parts; under R6, the labels longer than 8 Braille cells become keys.",
+  "key_facts": [
+    "Title: Figure 3. A typical animal cell",
+    "Cell membrane: the large oval outline that encloses the whole cell",
+    "Cytoplasm: the area inside the membrane",
+    "Nucleus: a circle left of centre, with a small dark spot (the nucleolus) inside it that has no label",
+    "Mitochondrion: two small ovals, one upper right and one lower right; only the lower one has a label",
+    "Vacuole: a small oval in the lower left",
+    "Suggested keys: m = mitochondrion, cm = cell membrane, c = cytoplasm, n = nucleus, v = vacuole"
+  ],
+  "description": "A labelled diagram of a typical animal cell, titled 'Figure 3. A typical animal cell'. A large oval cell membrane encloses the cytoplasm. A round nucleus sits left of centre and has a small dark spot inside it. Two small oval mitochondria lie on the right side, and a small oval vacuole lies in the lower left. The labels are Nucleus, Cell membrane, Cytoplasm, Mitochondrion and Vacuole.",
+  "question_for_teacher": ""
+}

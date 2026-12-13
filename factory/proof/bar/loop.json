@@ -1,0 +1,107 @@
+{
+  "figure": "factory/samples/worksheet-1/fig2_bar_chart.png",
+  "state": "blocked_to_tvi",
+  "total_ms": 329601,
+  "factory_credits": 387557,
+  "steps": [
+    {
+      "step": "triage",
+      "ms": 21206,
+      "decision": "MAKE",
+      "kind": "bar_chart",
+      "credits": 62032,
+      "session": "b4ee185d-39e2-4142-a8b8-9858527d2bf0"
+    },
+    {
+      "step": "trace",
+      "v": 1,
+      "ms": 69542,
+      "ok": true,
+      "error": null,
+      "model": "claude-opus-5-5",
+      "credits": 118224,
+      "session": "e89b3617-63fd-4cd1-a671-51315b5f4513",
+      "reply": "WROTE /home/hatem/sleigh/app/runs/loop-ws1-fig2/figure.py features=1 classes=bar chart\n\nThe file is written but has not been built or inspected. I don't have permission to run commands in this session."
+    },
+    {
+      "step": "build",
+      "v": 1,
+      "ms": 13201,
+      "ok": true,
+      "out": "built /home/hatem/sleigh/app/runs/loop-ws1-fig2/v1 in 11.3s (44194 triangles)"
+    },
+    {
+      "step": "inspect",
+      "v": 1,
+      "ms": 5394,
+      "verdict": "BLOCKED",
+      "failing": [
+        "fidelity: plate outline registered onto the original: 100% of the plate lies on original ink, 20% of the original's ink outline is on the plate (±1.5% of image size; BLOCKED if <60% / <30%; text and labels in the original are expected to be missing)"
+      ]
+    },
+    {
+      "step": "trace",
+      "v": 2,
+      "ms": 77663,
+      "ok": true,
+      "error": null,
+      "model": "claude-opus-5-5",
+      "credits": 86934,
+      "session": "2ad6d322-365e-49ef-9e39-94458aa57e81",
+      "reply": "Exec ended early: insufficient permission to proceed. Re-run with --auto medium or --auto high. For destructive commands, use --skip-permissions-unsafe."
+    },
+    {
+      "step": "build",
+      "v": 2,
+      "ms": 4963,
+      "ok": true,
+      "out": "built /home/hatem/sleigh/app/runs/loop-ws1-fig2/v2 in 3.7s (44194 triangles)"
+    },
+    {
+      "step": "inspect",
+      "v": 2,
+      "ms": 3890,
+      "verdict": "BLOCKED",
+      "failing": [
+        "fidelity: plate outline registered onto the original: 100% of the plate lies on original ink, 20% of the original's ink outline is on the plate (±1.5% of image size; BLOCKED if <60% / <30%; text and labels in the original are expected to be missing)"
+      ]
+    },
+    {
+      "step": "trace",
+      "v": 3,
+      "ms": 63544,
+      "ok": true,
+      "error": null,
+      "model": "claude-opus-5-5",
+      "credits": 77307,
+      "session": "e44c0548-afc1-44db-b28f-3e17020f5ba0",
+      "reply": "Exec ended early: insufficient permission to proceed. Re-run with --auto medium or --auto high. For destructive commands, use --skip-permissions-unsafe."
+    },
+    {
+      "step": "build",
+      "v": 3,
+      "ms": 3967,
+      "ok": true,
+      "out": "built /home/hatem/sleigh/app/runs/loop-ws1-fig2/v3 in 3.3s (44194 triangles)"
+    },
+    {
+      "step": "inspect",
+      "v": 3,
+      "ms": 2661,
+      "verdict": "BLOCKED",
+      "failing": [
+        "fidelity: plate outline registered onto the original: 100% of the plate lies on original ink, 20% of the original's ink outline is on the plate (±1.5% of image size; BLOCKED if <60% / <30%; text and labels in the original are expected to be missing)"
+      ]
+    },
+    {
+      "step": "evidence-check",
+      "v": "v3",
+      "ms": 63539,
+      "verdict": "BLOCKED",
+      "next_action": "Teacher: overlay_fidelity.png is misregistered (the plate is shrunk to about 0.6x and offset), so the fidelity check is not meaningful. Compare preview.png with the original by eye. The bars match 12/9/5/3/2 against the 1-unit ticks. If the teacher agrees, override the fidelity BLOCKED. The engine's fidelity registration for bar charts should also be fixed.",
+      "credits": 43060,
+      "session": "270ddcb9-a913-4d27-a8fd-73d5c0e244aa"
+    }
+  ],
+  "finished": "2026-12-13T22:51:40.459Z"
+}

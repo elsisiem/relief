@@ -27,7 +27,8 @@ const DROID_BIN = process.env.DROID_BIN || (fs.existsSync(path.join(os.homedir()
   ? path.join(os.homedir(), '.local/bin/droid') : 'droid');
 const ENV_FILE = process.env.RELIEF_ENV_FILE || path.join(os.homedir(), 'sleigh', '.env');
 const MODELS = [...new Set([process.env.RELIEF_MODEL, 'claude-opus-5-5', ''].filter((m) => m !== undefined))];
-const EFFORT = { tracer: 'medium', triage: 'low', evidence: 'medium' };
+const EFFORT = { tracer: 'medium', triage: 'low', evidence: 'low' };
+const TRACER_NO_TOOLS = 'Execute,Script'; // the tracer only reads images/docs and writes figure.py; checks belong to the inspector
 const TIMEOUT_MS = Number(process.env.RELIEF_DROID_TIMEOUT_MS || 8 * 60 * 1000);
 
 const log = (...a) => console.error('[relief-factory]', ...a);
@@ -52,11 +53,12 @@ function readEnvKey() {
   } catch { return null; }
 }
 
-function execDroid({ prompt, sysFile, model, effort, auto, cwd, sessionId, env }) {
+function execDroid({ prompt, sysFile, model, effort, auto, cwd, sessionId, env, removeTools }) {
   const args = ['exec', '-o', 'json', '--cwd', cwd, '--append-system-prompt-file', sysFile];
   if (model) args.push('-m', model);
   if (effort) args.push('-r', effort);
   if (auto) args.push('--auto', auto);
+  if (removeTools) args.push('--remove-tools', removeTools);
   if (sessionId) args.push('-s', sessionId);
   args.push(prompt);
   return new Promise((resolve) => {
@@ -182,7 +184,8 @@ export async function runTracer(figure, outdir, { feedback, prev, question, vers
     let ev = {}; try { ev = JSON.parse(fs.readFileSync(fb, 'utf8')); } catch {}
     const prevPy = prev || (fs.existsSync(out) ? out : null);
     let prevCopy = null;
-    if (prevPy) { prevCopy = path.join(outdir, 'figure_prev.py'); fs.copyFileSync(prevPy, prevCopy); }
+    if (prevPy) { prevCopy = path.join(outdir, 'figure_prev.py'); if (path.resolve(prevPy) !== prevCopy) fs.copyFileSync(prevPy, prevCopy); }
+    fs.rmSync(out, { force: true }); // the droid must write a fresh file; a stale one never passes as output
     const ovs = (overlays || []).concat((ev.checks || []).filter((c) => c.status !== 'PASS' && c.image)
       .map((c) => path.join(path.dirname(feedback), c.image))).filter((p) => fs.existsSync(p));
     prompt += `\nThis is a REOPEN (version ${version || 2}). The independent inspector rejected the previous plate.\n` +
@@ -190,13 +193,13 @@ export async function runTracer(figure, outdir, { feedback, prev, question, vers
       `- Failing checks: ${JSON.stringify((ev.checks || []).filter((c) => c.status !== 'PASS').map((c) => ({ id: c.id, measured: c.measured, rule: c.rule })))}\n` +
       (ovs.length ? `- Failing overlay images (open them): ${ovs.join(', ')}\n` : '') +
       (prevCopy ? `- Previous figure.py: ${prevCopy}\n` : '') +
-      `Fix the specific failing problem with the smallest change; keep what passed. Overwrite ${out}.\n`;
+      `Fix the specific failing problem with the smallest change; keep what passed. Start from the previous figure.py and write the full fixed program to ${out} (a new file; the old one was moved to figure_prev.py). You cannot run the build; the inspector will re-measure.\n`;
   }
   const sysFile = systemPromptFile('tracer');
   const results = [];
   let attempts = [], model = null, error = null, sessionId = null;
   try {
-    let c = await callDroid({ prompt, sysFile, effort: process.env.RELIEF_EFFORT_TRACER || EFFORT.tracer, auto: 'low', cwd: REPO });
+    let c = await callDroid({ prompt, sysFile, effort: process.env.RELIEF_EFFORT_TRACER || EFFORT.tracer, auto: 'low', cwd: REPO, removeTools: TRACER_NO_TOOLS });
     attempts = c.attempts; model = c.model;
     if (c.r?.result) { results.push(c.r.result); sessionId = c.r.result.session_id; }
     // fallback: droid answered with code instead of writing the file
@@ -206,7 +209,7 @@ export async function runTracer(figure, outdir, { feedback, prev, question, vers
     if (error && c.r && sessionId) { // retry once in the same session with the concrete error
       log('figure.py invalid, retrying once:', error);
       const r2 = await execDroid({ prompt: `Validation failed: ${error}. Rewrite ${out} so it imports relief, defines build(p), uses only math+relief, and parses. Write only that file.`,
-        sysFile, model: c.model === 'default' ? '' : c.model, effort: process.env.RELIEF_EFFORT_TRACER || EFFORT.tracer, auto: 'low', cwd: REPO, sessionId, env: c.env });
+        sysFile, model: c.model === 'default' ? '' : c.model, effort: process.env.RELIEF_EFFORT_TRACER || EFFORT.tracer, auto: 'low', cwd: REPO, sessionId, env: c.env, removeTools: TRACER_NO_TOOLS });
       attempts.push(summ(r2, c.model, 'validation-retry'));
       if (r2.result) results.push(r2.result);
       if (!fs.existsSync(out) && r2.result?.result && /def\s+build/.test(r2.result.result)) fs.writeFileSync(out, stripFences(r2.result.result));

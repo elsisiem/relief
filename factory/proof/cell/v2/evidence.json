@@ -1,0 +1,127 @@
+{
+ "verdict": "PASS",
+ "checks": [
+  {
+   "id": "braille_readback",
+   "name": "Braille read-back from the mesh",
+   "status": "PASS",
+   "measured": "5/5 labels read back exactly from 55 dots found in the heightmap",
+   "rule": "UEB Grade 1: dots detected in the final heightmap → cells → back-translated must equal the label",
+   "image": "overlay_braille.png",
+   "details": [
+    {
+     "label": "nucleus",
+     "on_plate": "nucleus",
+     "read": "nucleus",
+     "match": true,
+     "bbox": [
+      10.0,
+      136.82,
+      52.35,
+      143.18
+     ],
+     "cluster": 0
+    },
+    {
+     "label": "vacuole",
+     "on_plate": "vacuole",
+     "read": "vacuole",
+     "match": true,
+     "bbox": [
+      10.0,
+      21.82,
+      52.35,
+      28.18
+     ],
+     "cluster": 4
+    },
+    {
+     "label": "cell membrane",
+     "on_plate": "cm",
+     "read": "cm",
+     "match": true,
+     "bbox": [
+      205.0,
+      136.82,
+      215.35,
+      143.18
+     ],
+     "cluster": 1
+    },
+    {
+     "label": "cytoplasm",
+     "on_plate": "cy",
+     "read": "cy",
+     "match": true,
+     "bbox": [
+      205.0,
+      81.83,
+      215.35,
+      88.17
+     ],
+     "cluster": 2
+    },
+    {
+     "label": "mitochondrion",
+     "on_plate": "mi",
+     "read": "mi",
+     "match": true,
+     "bbox": [
+      205.0,
+      26.82,
+      215.35,
+      33.17
+     ],
+     "cluster": 3
+    }
+   ]
+  },
+  {
+   "id": "dot_geometry",
+   "name": "Braille dot geometry",
+   "status": "PASS",
+   "measured": "55 dots: base Ø median 1.59 mm (5–95%: 1.59–1.59), height 0.74–0.74 mm, dot pitch 2.40 mm, cell pitch 6.40 mm (n=20); line pitch n/a (single-line labels)",
+   "rule": "ADA 703.3.3: base 1.5-1.6 mm, height 0.6-0.9 mm, dot pitch 2.3-2.5 mm, cell pitch 6.1-7.6 mm (±0.05 mm measurement tolerance at 0.2 mm/px)",
+   "image": "overlay_braille.png"
+  },
+  {
+   "id": "separation",
+   "name": "Feature separation",
+   "status": "PASS",
+   "measured": "0 violations over 15 features; no separate features within 3.5 mm",
+   "rule": "BANA/APH tactile guidelines: distinct features ≥ 3.2 mm (1/8 in) apart; lines may touch/cross; Braille ≥ 3.2 mm from everything but its own leader",
+   "image": "overlay_separation.png"
+  },
+  {
+   "id": "fingertip",
+   "name": "Fingertip resolution",
+   "status": "PASS",
+   "measured": "5 objects felt (expected 5±0); 0 merge(s)",
+   "rule": "heightmap low-passed to fingertip resolution (Gaussian FWHM 2 mm); countable objects must match the spec and no two separate features may merge",
+   "image": "overlay_fingertip.png"
+  },
+  {
+   "id": "fidelity",
+   "name": "Fidelity to the original",
+   "status": "PASS",
+   "measured": "plate outline registered onto the original: 95% of the plate lies on original ink, 83% of the original's ink outline is on the plate (±1.5% of image size; BLOCKED if <60% / <30%; text and labels in the original are expected to be missing)",
+   "rule": "graphs: worksheet keypoints (vertex, intercepts) within 1 mm of the drawn curve at plate scale; others: traced outline overlaid on the original for a person",
+   "image": "overlay_fidelity.png",
+   "kind": "diagram"
+  },
+  {
+   "id": "printable",
+   "name": "3D printable",
+   "status": "PASS",
+   "measured": "watertight, 52,274 triangles, 2.6 MB, 250.0×180.0×2.50 mm (fits a 256 mm bed), ≈86 g PLA, ≈189 min print",
+   "rule": "closed 2-manifold mesh, fits 256×256 mm bed; PLA 1.24 g/cm³ solid; rough time at 7 mm³/s",
+   "image": "preview.png",
+   "grams": 85.7,
+   "minutes": 189,
+   "watertight": true
+  }
+ ],
+ "summary": "PASS: all 6 checks",
+ "feedback_for_tracer": "",
+ "seconds": 1.8
+}

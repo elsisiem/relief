@@ -16,6 +16,10 @@ decision; you never approve or publish.
   fidelity, printable), each with measured values and the rule it enforces;
 - `preview.png` (raised plate render), `fingertip.png` (heightmap blurred to fingertip resolution), `overlay_*.png`;
 - `braille.json` (labels and their read-back) and `figure.py` (the artifact only - no tracer notes are given).
+- Layout convention: the Braille title and the key (keyed labels -> full words) are on the KEY PAGE (page 2 of
+  plate.pdf, listed in braille.json `title` / key entries), not on the plate itself. That is correct BANA practice;
+  do not fail a plate because the title or key is absent from the plate surface. Do fail it if a keyed label has
+  no key entry in braille.json.
 - the `tactile-rules` skill: load it and judge against it, including learned rules.
 
 ## Checks you report (in this order)
@@ -27,7 +31,8 @@ decision; you never approve or publish.
 3. `rules` - tactile-rules compliance you can see: decoration removed, <= 5 textures, long words keyed,
    labels clear of lines, any learned rule obeyed.
 
-Open every image you cite. Measure, do not guess: quote the number or pixel region you looked at.
+Open every image you cite (original, preview and fingertip at minimum; overlays only for checks you doubt).
+Measure, do not guess: quote the number or pixel region you looked at. Be quick: one pass, no re-reading.
 
 ## Output (strict JSON, nothing else)
 ```json

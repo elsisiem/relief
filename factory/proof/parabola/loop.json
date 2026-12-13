@@ -1,0 +1,78 @@
+{
+  "figure": "factory/samples/worksheet-1/fig1_parabola.png",
+  "state": "awaiting_approval",
+  "total_ms": 627602,
+  "factory_credits": 251521,
+  "steps": [
+    {
+      "step": "triage",
+      "ms": 27885,
+      "decision": "MAKE",
+      "kind": "graph",
+      "credits": 15292,
+      "session": "24774f7a-ff9a-4816-b0ed-28c84d63a992"
+    },
+    {
+      "step": "trace",
+      "v": 1,
+      "ms": 126964,
+      "ok": true,
+      "error": null,
+      "model": "claude-opus-5-5",
+      "credits": 81134,
+      "session": "d35203bf-eeb9-4b25-bf49-9748716fccc0",
+      "reply": "WROTE /home/hatem/sleigh/app/runs/loop-ws1-fig1/figure.py features=1 classes=function graph"
+    },
+    {
+      "step": "build",
+      "v": 1,
+      "ms": 12151,
+      "ok": true,
+      "out": "built /home/hatem/sleigh/app/runs/loop-ws1-fig1/v1 in 4.6s (34620 triangles)"
+    },
+    {
+      "step": "inspect",
+      "v": 1,
+      "ms": 2702,
+      "verdict": "FAIL",
+      "failing": [
+        "braille_readback: 4/5 labels read back exactly from 72 dots found in the heightmap; mismatches: \"graph y = x^2 - 4\" read as \"graph y\"; 2 unlabelled dot groups: '= x^2', '- 4'"
+      ]
+    },
+    {
+      "step": "trace",
+      "v": 2,
+      "ms": 41361,
+      "ok": true,
+      "error": null,
+      "model": "claude-opus-5-5",
+      "credits": 43571,
+      "session": "916c4fba-b97f-4516-a181-1914a64d5ff3",
+      "reply": "WROTE /home/hatem/sleigh/app/runs/loop-ws1-fig1/figure.py features=1 classes=function graph\n\nI could not check this fix: my build-and-inspect command was cancelled before it ran.\n\nThe title label was not touching any line. In the overlay it sits alone, but the inspector's reader split it into three groups (\"graph y\", \"= x^2\", \"- 4\") at the spaces before `=` and `-`. Those two signs start with a cell that only has dots in its right column, so a space before them leaves a wider gap than a normal s"
+    },
+    {
+      "step": "build",
+      "v": 2,
+      "ms": 3631,
+      "ok": true,
+      "out": "built /home/hatem/sleigh/app/runs/loop-ws1-fig1/v2 in 2.5s (34608 triangles)"
+    },
+    {
+      "step": "inspect",
+      "v": 2,
+      "ms": 2944,
+      "verdict": "PASS",
+      "failing": []
+    },
+    {
+      "step": "evidence-check",
+      "v": "v2",
+      "ms": 409948,
+      "verdict": "FAIL",
+      "next_action": "Tracer: make the intercept and vertex markers clearly felt. Rebuild them as larger, taller dots on the line crossings, then rerun the engine and check fingertip.png for a visible bump at x = -2, x = 2 and (0, -4).",
+      "credits": 111524,
+      "session": "b01f1020-9ff2-4911-80cc-73ef2e8a3af2"
+    }
+  ],
+  "finished": "2026-12-13T22:45:56.940Z"
+}

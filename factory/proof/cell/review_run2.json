@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "checks": [
+    {
+      "id": "braille_readback",
+      "status": "PASS",
+      "evidence": "evidence.json: 5/5 labels read back exactly from 55 dots (nucleus, vacuole, cm, cy, mi). braille.json on_plate equals read for each label. overlay_braille.png not opened because nothing in the numbers was in doubt."
+    },
+    {
+      "id": "dot_geometry",
+      "status": "PASS",
+      "evidence": "Base diameter median 1.59 mm (rule 1.5-1.6), height 0.74 mm (0.6-0.9), dot pitch 2.40 mm (2.3-2.5), cell pitch 6.40 mm (6.1-7.6). All values are inside ADA 703.3.3."
+    },
+    {
+      "id": "separation",
+      "status": "PASS",
+      "evidence": "0 violations over 15 features, none within 3.5 mm. In preview.png, the label bboxes (x 10-52 mm and x 205-215 mm) sit outside the cell ellipse (x 48-192 mm). The cm, cy and mi leaders cross the membrane line, which the rule allows."
+    },
+    {
+      "id": "fingertip",
+      "status": "PASS",
+      "evidence": "5 objects felt, 5 expected, 0 merges. fingertip.png shows the membrane, the nucleus (dots), the vacuole (lines) and two mitochondria as separate shapes with clear gaps. The nucleolus was removed, so nothing merges inside the nucleus."
+    },
+    {
+      "id": "fidelity",
+      "status": "PASS",
+      "evidence": "This is a diagram, so the rule is an overlay for a person to judge. 64% of the outline is within 3% of the figure size. Comparing original_for_review.png with preview.png by eye: the nucleus is left of centre, the vacuole is lower left, the two mitochondria are on the right (upper and lower), and the leaders go to the same sides. In both images the left-right layout matches but the vertical layout is mirrored: nucleus, membrane and upper mitochondrion are at the top in both. That is consistent."
+    },
+    {
+      "id": "printable",
+      "status": "PASS",
+      "evidence": "Watertight, 250.0x180.0x2.50 mm (fits a 256 mm bed), about 86 g PLA, about 189 min."
+    },
+    {
+      "id": "meaning",
+      "status": "PASS",
+      "evidence": "The question needs the nucleus. In preview.png it has the only dot texture and a full 7-cell label, 'nucleus', at upper left with a leader to its edge. All 5 labelled parts of the original are present: nucleus, vacuole, cm, cy, mi. Nothing is invented. Small difference: figure.py asks for texture='solid' on the mitochondria, but preview.png and fingertip.png show them as raised outlines only. The original also labels only one mitochondrion, while the plate draws two outlines and leads 'mi' to the lower one, which matches the original."
+    },
+    {
+      "id": "rules",
+      "status": "PASS",
+      "evidence": "R1: colour fills and the caption are removed, and so is the nucleolus (it is unlabelled). R4: the plate shows 2 textures (dots, lines), within the limit of 5. R6: cell membrane, cytoplasm and mitochondrion are keyed as cm, cy and mi, and each key has an entry in braille.json. 'nucleus' and 'vacuole' are 7 cells each, so they stay as full words (limit 8). R5: labels are horizontal, inside the 10 mm margin (x starts at 10.0 mm, plate is 250 mm wide), and clear of lines. R8: the title 'animal cell' is on the key page. No learned rules are listed."
+    }
+  ],
+  "next_action": "Teacher: check by touch that the nucleus dot texture stands out clearly. Also decide whether hollow mitochondria are acceptable, since figure.py asked for solid fill but the plate shows outlines.",
+  "feedback_for_tracer": ""
+}
