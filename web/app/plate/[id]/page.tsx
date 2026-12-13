@@ -80,7 +80,7 @@ export default async function PlatePage({ params, searchParams }: Props) {
               <p className="muted clamp3">{ev?.summary ?? "Compare it with the original, check the evidence below, then decide."}</p>
             </div>
           </div>
-          {gateStep === "inspect" ? <p className="status err"><strong>The checks still fail after {String((plate as unknown as { loops?: number }).loops ?? 2)} redraws, so the factory stopped and asked you.</strong> {extra.needs_human ?? ""} Approving now is your override.</p> : null}
+          {gateStep === "inspect" ? <p className="status err"><strong>The factory stopped and asked you.</strong> {extra.needs_human ? `${extra.needs_human.replace(/\.$/, "")}. ` : "Not every check passes after its redraws. "}Approving now is your override.</p> : null}
           {gateStep === "triage" && extra.ask ? <p className="status"><strong>Triage has a question for you:</strong> {extra.ask}</p> : null}
           <Decision plateId={plate.id} version={cur!.v} canDecide verdict={ev?.verdict} />
         </section>
@@ -99,6 +99,7 @@ export default async function PlatePage({ params, searchParams }: Props) {
             <p className="eyebrow">Triage decision</p>
             <h2>Described in words, not embossed</h2>
             <p className="lede">{plate.description ?? "Triage decided this figure carries no structure worth feeling."}</p>
+            {triage?.reason ? <p><span className="chip info">Triage: {triage.decision ?? "DESCRIBE"}</span> <span className="muted">{triage.reason}</span></p> : null}
             <p className="muted">Tactile-graphics practice is to describe pictures like this rather than emboss them. A plate that says nothing under a fingertip only costs the student time.</p>
           </div>
         </section>

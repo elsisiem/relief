@@ -424,3 +424,13 @@ dialog.lightbox img { width: 100%; }
 .ticks { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .ticks li { padding-left: 26px; position: relative; }
 .ticks li::before { content: ""; position: absolute; left: 2px; top: 0.45em; width: 12px; height: 7px; border-left: 2px solid var(--pass); border-bottom: 2px solid var(--pass); transform: rotate(-45deg); }
+.lane-last { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: rise 0.5s var(--ease); font-style: italic; }
+@media (max-width: 640px) { .decide-dock .dock-hide { display: none; } .decide-dock .status { padding: 8px 10px; } }
+.ws-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; padding: 12px clamp(14px, 2vw, 24px) 8px; font-size: 0.9rem; background: color-mix(in oklab, var(--paper-2) 55%, transparent); box-shadow: 0 1px 0 var(--line-2), 0 -1px 0 var(--line-2); }
+.ws-head .muted { font-size: 0.82rem; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.checks li { display: grid; gap: 8px; align-content: start; position: relative; }
+.check-n { font-family: var(--font-display); font-size: 2rem; line-height: 1; color: var(--ink-3); font-weight: 440; }
+.check-rule { color: var(--accent); font-size: 0.78rem; margin-top: 2px; }
+.core-rules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; }
+.core-rules li { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; padding: 16px 18px; border-radius: var(--r); }

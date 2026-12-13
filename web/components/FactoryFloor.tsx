@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { Plate } from "@/lib/types";
+import { Fragment } from "react";
+import type { Plate, Worksheet } from "@/lib/types";
 import { STAGES, STAGE_ROLE, eventKind, latest, roleKey, stageOf } from "@/lib/derive";
 import { RoleChip, StateChip, StatusChip } from "./Chips";
 import { PlateThumb } from "./PlateThumb";
@@ -19,8 +20,17 @@ function describe(p: Plate) {
   return `Stage ${s.active + 1} of 7, ${stage}. ${s.note === "reopened" ? "Reopened by the inspector. " : ""}${v ? `Version ${v.v}${verdict ? `, ${verdict.toLowerCase()}` : ""}.` : ""}`;
 }
 
-export function FactoryFloor({ plates }: { plates: Plate[] }) {
+export function FactoryFloor({ plates, worksheets = [] }: { plates: Plate[]; worksheets?: Worksheet[] }) {
   if (!plates.length) return <div className="glass empty">No plates on the floor yet. Drop a worksheet to start.</div>;
+  // group by worksheet, newest worksheet first, figures in worksheet order
+  const groups = new Map<string, Plate[]>();
+  for (const p of plates) groups.set(p.wsId ?? "", [...(groups.get(p.wsId ?? "") ?? []), p]);
+  const newest = (ps: Plate[]) => Math.max(...ps.map((p) => +new Date(p.events[p.events.length - 1]?.t ?? p.updated ?? 0)));
+  const ordered = [...groups.entries()].sort((a, b) => newest(b[1]) - newest(a[1])).map(([wsId, ps]) => {
+    const ws = worksheets.find((w) => w.id === wsId);
+    const idx = (p: Plate) => { const i = ws?.figures?.indexOf(p.id) ?? -1; return i === -1 ? 999 : i; };
+    return { wsId, ws, plates: [...ps].sort((a, b) => idx(a) - idx(b) || a.id.localeCompare(b.id)) };
+  });
   return (
     <div className="glass floor" role="list" aria-label="Plates moving through the factory">
       <div className="floor-head" aria-hidden="true">
@@ -28,13 +38,23 @@ export function FactoryFloor({ plates }: { plates: Plate[] }) {
         <div className="stations">{STAGES.map((s) => <span key={s}>{s}</span>)}</div>
         <span>Now</span>
       </div>
-      {plates.map((p) => {
+      {ordered.map((g) => (
+        <Fragment key={g.wsId}>
+          {ordered.length > 1 || g.ws ? (
+            <div className="ws-head" role="presentation">
+              <strong>{g.ws?.title ?? g.wsId ?? "Worksheet"}</strong>
+              <span className="muted">{g.plates.length} figure{g.plates.length === 1 ? "" : "s"}{g.ws?.created ? ` · received ${new Date(g.ws.created).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" })}` : ""}</span>
+            </div>
+          ) : null}
+      {g.plates.map((p) => {
         const s = stageOf(p);
         const v = latest(p);
         const loops = Math.max(Number((p as unknown as { loops?: number }).loops) || 0, p.events.filter((e) => eventKind(e) === "reopen").length);
         const brailleBusy = p.state === "tracing" && p.events.some((e) => roleKey(e.actor) === "transcriber" && eventKind(e) === "claim") && !p.events.some((e) => roleKey(e.actor) === "transcriber" && eventKind(e) === "artifact");
         const claimer = [...p.events].reverse().find((e) => eventKind(e) === "claim")?.actor;
         const stage = STAGES[Math.min(s.active, STAGES.length - 1)];
+        const lastEv = p.events[p.events.length - 1];
+        const busy = !["published", "described", "awaiting_approval", "approved"].includes(p.state);
         return (
           <Link key={p.id} href={`/plate/${encodeURIComponent(p.id)}`} className="lane" role="listitem" aria-label={`${p.title}. ${describe(p)}`}>
             <div className="lane-id">
@@ -42,6 +62,7 @@ export function FactoryFloor({ plates }: { plates: Plate[] }) {
               <div style={{ minWidth: 0 }}>
                 <div className="lane-title">{p.title}</div>
                 <div className="lane-sub">{(p.kind ?? "figure").replace(/_/g, " ")}{v ? ` · v${v.v}` : ""}{loops ? ` · ${loops} reopen${loops > 1 ? "s" : ""}` : ""}</div>
+                {busy && lastEv ? <div className="lane-sub lane-last" key={p.events.length}>{lastEv.text.replace(/[`*]/g, "").split("\n")[0].slice(0, 90)}</div> : null}
               </div>
             </div>
             <div className="stations" aria-hidden="true">
@@ -71,6 +92,8 @@ export function FactoryFloor({ plates }: { plates: Plate[] }) {
           </Link>
         );
       })}
+        </Fragment>
+      ))}
     </div>
   );
 }

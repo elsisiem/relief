@@ -56,8 +56,8 @@ export function Decision({ plateId, version, canDecide, verdict }: { plateId: st
             <svg width="16" height="16" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 6.5 5 9l4.5-5.5" /></svg>
             {busy ? "Approving…" : `Approve v${version}`}
           </button>
-          <button type="button" className="btn" disabled={busy} onClick={() => setMode("note")}>Send back with a note</button>
-          {verdict && verdict !== "PASS" ? <span className="muted" style={{ fontSize: "0.88rem" }}>This version did not pass every check. You can still approve it; that is your call.</span> : null}
+          <button type="button" className="btn" disabled={busy} onClick={() => setMode("note")}>Send back<span className="dock-hide">&nbsp;with a note</span></button>
+          {verdict && verdict !== "PASS" ? <span className="muted dock-hide" style={{ fontSize: "0.88rem" }}>This version did not pass every check. You can still approve it; that is your call.</span> : null}
         </div>
       ) : (
         <form className="stack" style={{ ["--gap" as string]: "10px" }} onSubmit={(e) => { e.preventDefault(); if (note.trim().length >= 4) void post("/api/sendback", { plateId, v: version, note: note.trim() }); }}>

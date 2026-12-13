@@ -24,7 +24,8 @@ export default async function Home() {
   const label = proven.find((l) => l.text.length >= 3 && l.text.length <= 10) ?? proven[0];
   const waiting = snap.plates.filter((p) => p.state === "awaiting_approval");
   const order = (s: string) => (s === "awaiting_approval" ? 0 : ["published", "described", "approved"].includes(s) ? 2 : 1);
-  const floor = [...snap.plates].sort((a, b) => order(a.state) - order(b.state)).slice(0, 14);
+  const floor = snap.plates.slice(0, 24);
+  void order;
 
   return (
     <>
@@ -94,11 +95,40 @@ export default async function Home() {
           </div>
           <span className="live" aria-hidden="true">{snap.source === "blob" ? "Live from the Board" : "Sample data"} · {st.inFlight} in progress · {st.published} published · {st.described} described</span>
         </div>
-        <FactoryFloor plates={floor} />
+        <FactoryFloor plates={floor} worksheets={snap.worksheets} />
         <p className="muted" style={{ marginTop: 14, fontSize: "0.9rem" }}>
           Triage, tracer, transcriber, builder and inspector are separate agents that claim tasks by name. The inspector never sees the tracer’s reasoning, only its files.
         </p>
       </section>
+
+      <section className="wrap section" aria-labelledby="checks-title" style={{ paddingTop: 0 }}>
+        <div className="section-head">
+          <div className="stack" style={{ ["--gap" as string]: "6px" }}>
+            <p className="eyebrow">Before a plate reaches you</p>
+            <h2 id="checks-title">Six measurements, taken on the final mesh</h2>
+          </div>
+          <p className="muted" style={{ maxWidth: "46ch" }}>The droid that draws a plate never grades it. A separate inspector and plain code measure the built file; any failure reopens the task by itself.</p>
+        </div>
+        <ol className="checks">
+          {CHECKS.map((c, i) => (
+            <li key={c.t} className="glass pad">
+              <span className="check-n" aria-hidden="true">{i + 1}</span>
+              <h3>{c.t}</h3>
+              <p className="muted">{c.d}</p>
+              <p className="mono check-rule">{c.r}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
     </>
   );
 }
+
+const CHECKS = [
+  { t: "Braille read-back", d: "The dots are found in the finished height map, grouped into cells and translated back. The text must equal the label.", r: "UEB Grade 1" },
+  { t: "Dot geometry", d: "Every Braille dot is measured: base diameter, height, dot pitch and cell pitch.", r: "ADA 703.3 · base 1.5–1.6 mm · height 0.6–0.9 mm" },
+  { t: "Separation", d: "Distinct raised features must sit far enough apart to feel like separate things.", r: "BANA / APH · ≥ 3.2 mm (1/8 in)" },
+  { t: "Fingertip view", d: "The plate is blurred to what a fingertip can resolve. The shapes it can count must match the drawing’s own count.", r: "low-pass, 2 mm FWHM" },
+  { t: "Fidelity", d: "Graphs: vertex and intercepts must land where the worksheet puts them. Diagrams: the outline is laid over the original.", r: "key points within 1 mm at plate scale" },
+  { t: "Printable", d: "The mesh must be closed and fit the bed. Weight and print time are estimated.", r: "watertight · fits 256 mm bed" },
+];
