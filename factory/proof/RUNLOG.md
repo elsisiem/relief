@@ -20,3 +20,12 @@ Timings are wall-clock on the loaded laptop; credits = `usage.factory_credits` f
 | full loop parabola | triage -> trace -> FAIL -> reopen -> PASS -> review | awaiting_approval | 628 s | 251,521 |
 
 Artifacts: `parabola/`, `cell/`, `bar/` hold figure.py per version, evidence.json, previews, droid logs.
+
+## Learned rule (teacher send-back -> skill -> later plates)
+`learn.mjs --note "Never use the dots texture: my student confuses dot textures with Braille. Use lines or grid instead." --plate ws1-fig3`
+appended **L1** to tactile-rules/SKILL.md (test run; the committed skill was restored to core rules only).
+| plate | before | after | tracer time | credits |
+|---|---|---|---|---|
+| cell v3 (reopen with the send-back) | nucleus `texture="dots"` | `texture="grid"`, `# v3 fix: ... (answers: teacher send-back L1)`; inspect PASS | 24 s | 68,900 |
+| island map (NEW figure, no feedback, only the skill) | forest `texture="dots"` (run before L1) | forest `texture="solid"`, header cites "no dots (L1, R4)"; inspect PASS | 120 s | 117,468 |
+Files: `learned_rule/`.
