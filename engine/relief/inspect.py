@@ -202,6 +202,11 @@ def check_braille(ctx):
         results.append({"label": lab["text"], "on_plate": lab["on_plate"], "read": read,
                         "match": read == lab["on_plate"], "bbox": lab["bbox_mm"], "cluster": hit})
     stray = [c["text"] for i, c in enumerate(clusters) if i not in used]
+    for r in results:
+        l, b, rr, t = r["bbox"]
+        if l < 2 or b < 2 or rr > ctx.W - 2 or t > ctx.H - 2:
+            r["match"] = False
+            r["off_plate"] = True
     ok = all(r["match"] for r in results)
     # overlay
     im = ctx.grey()
@@ -232,8 +237,10 @@ def check_braille(ctx):
            "image": "overlay_braille.png", "details": results}
     if not results:
         chk["measured"] = "no Braille labels on this plate"
-    fb = [f'Braille label "{r["on_plate"]}" reads back as "{r["read"]}": keep it ≥3.2 mm clear of lines/textures '
-          f'and other labels' for r in bad]
+    fb = [(f'Braille label "{r["on_plate"]}" runs off the plate (bbox {[round(v) for v in r["bbox"]]} mm, plate '
+           f'{ctx.W:.0f}x{ctx.H:.0f}); move it inside with ≥5 mm margin' if r.get("off_plate") else
+           f'Braille label "{r["on_plate"]}" reads back as "{r["read"]}": keep it ≥3.2 mm clear of lines/textures '
+           f'and other labels') for r in bad]
     return chk, fb, dots, clusters, p, Pc
 
 
@@ -573,6 +580,20 @@ def main(argv=None):
     t0 = time.time()
     checks, fb = [], []
     try:
+        bpath = os.path.join(a.outdir, "build.json")
+        if os.path.exists(bpath):
+            with open(bpath) as f:
+                bj = json.load(f)
+            if not bj.get("ok", True):
+                ev = {"verdict": "FAIL", "checks": [{"id": "build", "name": "figure.py runs", "status": "FAIL",
+                      "measured": bj.get("error", ""), "rule": "figure.py must run with the Plate DSL", "image": ""}],
+                      "summary": "FAIL: figure.py did not build: " + bj.get("error", "")[:200],
+                      "feedback_for_tracer": "figure.py raised an error: " + bj.get("error", "") + "\n" +
+                      bj.get("traceback", "")[-800:], "seconds": 0}
+                with open(os.path.join(a.outdir, "evidence.json"), "w") as f:
+                    json.dump(ev, f, ensure_ascii=False, indent=1)
+                print(ev["summary"])
+                return 0
         ctx = Ctx(a.outdir)
         steps = []
         c, f, dots, clusters, p, Pc = check_braille(ctx)

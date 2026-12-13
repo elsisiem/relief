@@ -1,6 +1,8 @@
 # relief engine — Plate DSL (for the tracer droid)
 `cd engine && python3 -m relief.build figure.py OUT` → OUT/{heightmap.npy, plate.pdf, plate.stl, preview.png, fingertip.png, braille.json, build.json, features.npy}
-`python3 -m relief.inspect OUT [--original original.png]` → OUT/evidence.json + OUT/overlay_*.png. Both exit 0; read `verdict`.
+`python3 -m relief.inspect OUT [--original original.png]` → OUT/evidence.json + OUT/overlay_{braille,separation,fingertip,fidelity_plate}.png
+(+ overlay_fidelity.png with --original). Both exit 0; read `verdict`. A crashing figure.py → verdict FAIL with the error as feedback.
+Examples: `examples/{parabola,bars,cell}.py` pass; `examples/cell_bad.py` fails readback + separation + fingertip on purpose.
 
 ## figure.py
 ```python
@@ -35,6 +37,8 @@ mm, origin bottom-left, plate 250 x 180 mm (`p.W`, `p.H`). Keep everything ≥ 5
 - A label of n cells is `6.4*n - 2.4` mm wide and 6.4 mm tall (±3.2 mm around `at` y).
 - Cells: 1 per letter; +1 before a capital (keep labels lower-case); a number = numeric sign + 1 per digit;
   `- + = ( ) /` take 2 cells each; `^` (superscript) 1; space 1.
+- Characters: a-z A-Z 0-9 space , . ? ! ' : ; - ( ) / + = × * % ^ ÷ < > " & # °  (² → ^2; accents dropped).
+  `p.label` returns its bbox `(l, b, r, t)` in mm — use it to check spacing while placing.
 - Labels over 8 cells become an automatic 2-letter key (e.g. "mitochondrion" → "mi") with the full word on the
   Braille key page. Force with `key="mt"` or `key=False`. Size the space for the KEY, not the word.
 

@@ -13,7 +13,7 @@ def fingertip(h, res):
     return ndimage.gaussian_filter(h, FINGER_SIGMA_MM / res, mode="constant")
 
 
-def shade(h, res, exag=2.2, az=315.0, alt=28.0, color=(0.95, 0.91, 0.82), bg=None, shadows=True):
+def shade(h, res, exag=2.2, az=315.0, alt=26.0, color=(0.97, 0.94, 0.87), bg=None, shadows=True):
     """Raking-light render of a heightmap -> uint8 RGB."""
     z = h.astype(np.float32) * exag
     gy, gx = np.gradient(z, res)          # rows go down (= -y)
@@ -36,13 +36,18 @@ def shade(h, res, exag=2.2, az=315.0, alt=28.0, color=(0.95, 0.91, 0.82), bg=Non
             np.maximum(sh, shifted - z - k * rise, out=sh)
         lam = lam * np.where(sh > 0, 0.45, 1.0)
     # soft ambient occlusion
-    ao = np.clip(1.0 - 0.6 * np.clip(ndimage.uniform_filter(z, 9) - z, 0, None), 0.55, 1.0)
+    ao = np.clip(1.0 - 0.5 * np.clip(ndimage.uniform_filter(z, 11) - z, 0, None), 0.6, 1.0)
     base = lam / max(lz, 1e-3)
-    lum = (0.30 + 0.62 * base * 0.85) * ao
+    lum = (0.22 + 0.70 * np.clip(base, 0, 1.6)) * ao
     col = np.stack([lum * color[0], lum * color[1], lum * color[2]], -1)
-    col += 0.25 * spec[..., None]
-    # cool tint in shadow
-    col[..., 2] += 0.04 * (1 - np.clip(base, 0, 1))
+    col += 0.35 * spec[..., None]
+    col[..., 2] += 0.05 * (1 - np.clip(base, 0, 1))     # cool tint in shadow
+    col *= (0.9 + 0.1 * np.clip(h / 0.6, 0, 1))[..., None]      # raised plateaus read slightly brighter
+    # gentle vignette, like a studio photo of the plate
+    ny_, nx_ = z.shape
+    yy = (np.arange(ny_) - ny_ / 2)[:, None] / ny_
+    xx = (np.arange(nx_) - nx_ / 2)[None, :] / nx_
+    col *= (1 - 0.18 * (xx * xx + yy * yy) * 2.2)[..., None]
     return (np.clip(col, 0, 1) * 255).astype(np.uint8)
 
 

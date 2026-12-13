@@ -35,8 +35,17 @@ SYMBOLS = {
     "−": ("5", "36"),                 # minus (also used for '-' before a digit or between spaces)
     "(": ("5", "126"), ")": ("5", "345"), "/": ("456", "34"), "+": ("5", "235"), "=": ("5", "2356"),
     "×": ("5", "236"), "*": ("5", "35"), "%": ("46", "356"), "^": ("35",),  # ^ = superscript indicator
-    "&": ("4", "12346"), "#": ("456", "1456"), "°": ("45", "245"),
+    "&": ("4", "12346"), "#": ("456", "1456"), "°": ("45", "245"), "÷": ("5", "34"), '"': ("6", "2356"),
+    "<": ("4", "126"), ">": ("4", "345"),
 }
+_NORMAL = {"’": "'", "‘": "'", "“": '"', "”": '"', "–": "-", "—": "-", "²": "^2", "³": "^3", "·": "×", "\u00a0": " "}
+
+
+def normalize(text: str) -> str:
+    import unicodedata
+    text = "".join(_NORMAL.get(ch, ch) for ch in str(text))
+    text = unicodedata.normalize("NFKD", text)
+    return "".join(ch for ch in text if not unicodedata.combining(ch)).strip()
 SYM = {k: tuple(_c(d) for d in v) for k, v in SYMBOLS.items()}
 SYM_REV = {v: ("-" if k == "−" else k) for k, v in SYM.items()}
 
@@ -47,6 +56,7 @@ class BrailleError(ValueError):
 
 def encode(text: str) -> list[int]:
     """Text -> list of cells (UEB uncontracted)."""
+    text = normalize(text)
     cells: list[int] = []
     numeric = False
     i, n = 0, len(text)
@@ -115,6 +125,11 @@ def decode(cells: list[int]) -> str:
             numeric = True
             i += 1
             continue
+        if c == CAP and len(two) == 2 and two in SYM_REV:
+            out.append(SYM_REV[two])
+            numeric = False
+            i += 2
+            continue
         if c == CAP:
             if i + 1 < n and cells[i + 1] == CAP:
                 cap_word = True
@@ -170,6 +185,6 @@ def dots_of(cell: int) -> list[int]:
 
 
 if __name__ == "__main__":
-    for t in ["nucleus", "Mitochondrion", "y = x^2 - 4", "-4", "12", "3.5", "2a", "DNA", "apple, pear"]:
+    for t in ['say "hi"', "x² + 3 ÷ 2", "café", "a < b", "Mitochondrion", "y = x^2 - 4", "-4", "12", "3.5", "2a", "DNA", "apple, pear"]:
         cs = encode(t)
         print(f"{t!r:20} {to_unicode(cs)}  -> {decode(cs)!r}")
