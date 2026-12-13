@@ -1,0 +1,13 @@
+{
+  "name": "relief-worker",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "@vercel/board": "^0.80.0",
+    "@vercel/sandbox": "^5.3.1"
+  }
+}
