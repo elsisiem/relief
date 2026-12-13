@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 type Result = { kind: "approved"; message: string } | { kind: "sent"; message: string; rule?: { n: number; text: string } } | null;
 
-export function Decision({ plateId, version, canDecide, verdict }: { plateId: string; version: number; canDecide: boolean; verdict?: string | null }) {
+export function Decision({ plateId, version, canDecide, verdict, children }: { plateId: string; version: number; canDecide: boolean; verdict?: string | null; children?: React.ReactNode }) {
   const [mode, setMode] = useState<"idle" | "note">("idle");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -30,6 +30,7 @@ export function Decision({ plateId, version, canDecide, verdict }: { plateId: st
 
   if (result) {
     return (
+      <section className="glass pad stack" aria-label="Your decision" style={{ marginBottom: 18 }}>
       <div className="learned" role="status">
         {result.kind === "approved" ? (
           <>
@@ -44,11 +45,14 @@ export function Decision({ plateId, version, canDecide, verdict }: { plateId: st
           </>
         )}
       </div>
+      </section>
     );
   }
   if (!canDecide) return null;
 
   return (
+    <section className="glass pad stack decide-dock" id="decide" aria-labelledby="decide-title" style={{ marginBottom: 18 }}>
+    {children}
     <div className="decision">
       {mode === "idle" ? (
         <div className="row" style={{ ["--gap" as string]: "12px" }}>
@@ -56,7 +60,7 @@ export function Decision({ plateId, version, canDecide, verdict }: { plateId: st
             <svg width="16" height="16" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 6.5 5 9l4.5-5.5" /></svg>
             {busy ? "Approving…" : `Approve v${version}`}
           </button>
-          <button type="button" className="btn" disabled={busy} onClick={() => setMode("note")}>Send back<span className="dock-hide">&nbsp;with a note</span></button>
+          <button type="button" className="btn" disabled={busy} onClick={() => setMode("note")}><span>Send back<span className="dock-hide"> with a note</span></span></button>
           {verdict && verdict !== "PASS" ? <span className="muted dock-hide" style={{ fontSize: "0.88rem" }}>This version did not pass every check. You can still approve it; that is your call.</span> : null}
         </div>
       ) : (
@@ -72,5 +76,6 @@ export function Decision({ plateId, version, canDecide, verdict }: { plateId: st
       )}
       {err ? <p className="status err" role="alert">{err}</p> : null}
     </div>
+    </section>
   );
 }

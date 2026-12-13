@@ -12,8 +12,9 @@ export const ROLE_LABEL: Record<string, string> = {
   intake: "Intake", triage: "Triage", tracer: "Tracer", transcriber: "Transcriber",
   builder: "Builder", inspector: "Inspector", tvi: "Teacher (TVI)", publisher: "Publisher", factory: "Factory skill", system: "System",
 };
-export const roleLabel = (r: string) => ROLE_LABEL[r?.toLowerCase?.()] ?? (r ? r[0].toUpperCase() + r.slice(1) : "System");
-export const roleKey = (r: string) => (ROLE_LABEL[r?.toLowerCase?.()] ? r.toLowerCase() : "system");
+const baseRole = (r: string) => `${r ?? ""}`.toLowerCase().replace(/\s*\(.*\)\s*$/, "").trim();
+export const roleLabel = (r: string) => (/visitor/i.test(`${r}`) ? "Teacher (visitor)" : ROLE_LABEL[baseRole(r)] ?? (r ? r[0].toUpperCase() + r.slice(1) : "System"));
+export const roleKey = (r: string) => (ROLE_LABEL[baseRole(r)] ? baseRole(r) : "system");
 
 export const STATE_LABEL: Record<string, string> = {
   queued: "Queued", tracing: "Tracing", building: "Building", inspecting: "Inspecting",

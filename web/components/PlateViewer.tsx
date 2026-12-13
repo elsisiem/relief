@@ -15,11 +15,12 @@ const MODES: { id: Mode; label: string; help: string }[] = [
 ];
 
 export function PlateViewer({
-  title, version, previewUrl, fingertipUrl, stlUrl, labels, mm = [250, 180], emboss, verified, initialMode = "plate",
+  title, version, previewUrl, fingertipUrl, stlUrl, labels, mm: mmProp, emboss, verified, initialMode = "plate",
 }: {
   title: string; version: number; previewUrl?: string; fingertipUrl?: string; stlUrl?: string;
   labels: BrailleLabel[]; mm?: [number, number]; emboss: boolean; verified: boolean; initialMode?: Mode;
 }) {
+  const mm: [number, number] = [mmProp?.[0] ?? 250, mmProp?.[1] ?? 180];
   const [mode, setMode] = useState<Mode>(initialMode);
   const [sel, setSel] = useState<number | null>(null);
   const tabs = useId();

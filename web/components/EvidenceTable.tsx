@@ -1,12 +1,15 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Evidence } from "@/lib/types";
 import { StatusChip } from "./Chips";
 
 export function EvidenceTable({ evidence, version }: { evidence: Evidence; version: number }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState<{ src: string; name: string; measured?: string } | null>(null);
-  const show = (o: { src: string; name: string; measured?: string }) => { setOpen(o); requestAnimationFrame(() => dlg.current?.showModal()); };
+  const show = (o: { src: string; name: string; measured?: string }) => setOpen(o);
+  useEffect(() => {
+    if (open && dlg.current && !dlg.current.open) dlg.current.showModal();
+  }, [open]);
   const passed = evidence.checks.filter((c) => c.status === "PASS").length;
   return (
     <>

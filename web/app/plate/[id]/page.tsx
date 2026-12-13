@@ -5,7 +5,7 @@ import { getPlate, getText, withBraille } from "@/lib/data";
 import { STATE_LABEL, eventKind, fmtTime } from "@/lib/derive";
 import { diffLines } from "@/lib/diff";
 import { AutoRefresh } from "@/components/AutoRefresh";
-import { StateChip, StatusChip } from "@/components/Chips";
+import { RoleChip, StateChip, StatusChip } from "@/components/Chips";
 import { PlateViewer } from "@/components/PlateViewer";
 import { needsEmboss } from "@/components/PlateThumb";
 import { EvidenceTable } from "@/components/EvidenceTable";
@@ -46,6 +46,13 @@ export default async function PlatePage({ params, searchParams }: Props) {
   const canDecide = plate.state === "awaiting_approval" && Boolean(isLatest);
   const extra = plate as unknown as { needs_human?: string; ask?: string; board?: { gate?: { step?: string } } };
   const gateStep = extra.board?.gate?.step;
+  type Dec = { kind: "approved" | "sent_back"; by?: string; note?: string; v?: number; t?: string; rule?: string };
+  const rawP = plate as unknown as { approved?: Omit<Dec, "kind">; sent_back?: (Omit<Dec, "kind" | "rule"> & { rule?: unknown })[] };
+  const ruleId = (r: unknown) => (typeof r === "string" ? r : r && typeof r === "object" ? String((r as { id?: string }).id ?? "") : "") || undefined;
+  const decisions: Dec[] = [
+    ...(Array.isArray(rawP.sent_back) ? rawP.sent_back.map((d) => ({ ...d, kind: "sent_back" as const, rule: ruleId(d.rule) })) : []),
+    ...(rawP.approved && typeof rawP.approved === "object" ? [{ ...rawP.approved, kind: "approved" as const, rule: undefined }] : []),
+  ];
   const live = !["published", "described"].includes(plate.state);
 
   return (
@@ -72,17 +79,30 @@ export default async function PlatePage({ params, searchParams }: Props) {
         ) : null}
       </header>
 
-      {canDecide ? (
-        <section className="glass pad stack decide-dock" id="decide" aria-labelledby="decide-title" style={{ marginBottom: 18 }}>
-          <div className="spread">
-            <div className="stack" style={{ ["--gap" as string]: "4px" }}>
-              <h2 id="decide-title" style={{ fontSize: "1.35rem" }}>This plate is waiting for you</h2>
-              <p className="muted clamp3">{ev?.summary ?? "Compare it with the original, check the evidence below, then decide."}</p>
-            </div>
+      {cur ? (
+        <Decision plateId={plate.id} version={cur.v} canDecide={canDecide} verdict={ev?.verdict}>
+          <div className="stack" style={{ ["--gap" as string]: "4px" }}>
+            <h2 id="decide-title" style={{ fontSize: "1.35rem" }}>This plate is waiting for you</h2>
+            <p className="muted clamp3">{ev?.summary ?? "Compare it with the original, check the evidence below, then decide."}</p>
           </div>
           {gateStep === "inspect" ? <p className="status err"><strong>The factory stopped and asked you.</strong> {extra.needs_human ? `${extra.needs_human.replace(/\.$/, "")}. ` : "Not every check passes after its redraws. "}Approving now is your override.</p> : null}
           {gateStep === "triage" && extra.ask ? <p className="status"><strong>Triage has a question for you:</strong> {extra.ask}</p> : null}
-          <Decision plateId={plate.id} version={cur!.v} canDecide verdict={ev?.verdict} />
+        </Decision>
+      ) : null}
+
+      {decisions.length ? (
+        <section className="stack" aria-label="Teacher decisions on this plate" style={{ marginBottom: 18, ["--gap" as string]: "8px" }}>
+          {decisions.map((d, i) => (
+            <div key={i} className={`status ${d.kind === "approved" ? "ok" : ""}`} style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+              <RoleChip role={d.by ?? "tvi"} />
+              <span>
+                <strong>{d.kind === "approved" ? `Approved v${d.v ?? ""}` : `Sent back v${d.v ?? ""}`}</strong>
+                {d.note ? <> with the note “{d.note}”</> : null}
+                {d.rule ? <>. The note became <Link href={`/rules#rule-${d.rule.replace(/\D/g, "")}`}>learned rule {d.rule}</Link></> : null}
+                {d.t ? <span className="muted"> · {fmtTime(d.t)}</span> : null}
+              </span>
+            </div>
+          ))}
         </section>
       ) : null}
 

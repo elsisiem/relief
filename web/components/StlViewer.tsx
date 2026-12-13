@@ -30,7 +30,8 @@ async function geometryFromImage(src: string, mm: [number, number], invert: bool
   return geo;
 }
 
-export default function StlViewer({ stlUrl, imageUrl, title, mm = [250, 180] }: { stlUrl?: string; imageUrl?: string; title: string; mm?: [number, number] }) {
+export default function StlViewer({ stlUrl, imageUrl, title, mm }: { stlUrl?: string; imageUrl?: string; title: string; mm?: [number, number] }) {
+  const mmW = mm?.[0] ?? 250, mmH = mm?.[1] ?? 180;
   const host = useRef<HTMLDivElement>(null);
   const [msg, setMsg] = useState("Loading the 3D plate…");
   const [source, setSource] = useState<"stl" | "image" | null>(null);
@@ -149,7 +150,7 @@ export default function StlViewer({ stlUrl, imageUrl, title, mm = [250, 180] }: 
       }
       if (!geo && imageUrl) {
         try {
-          geo = await geometryFromImage(imageUrl, mm, true);
+          geo = await geometryFromImage(imageUrl, [mmW, mmH], true);
           if (!dead) setSource("image");
         } catch {
           geo = null;
@@ -172,7 +173,7 @@ export default function StlViewer({ stlUrl, imageUrl, title, mm = [250, 180] }: 
       renderer.domElement.remove();
       api.current = null;
     };
-  }, [stlUrl, imageUrl, mm]);
+  }, [stlUrl, imageUrl, mmW, mmH]);
 
   const onKey = (e: React.KeyboardEvent) => {
     const step = 0.12;
