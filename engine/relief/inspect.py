@@ -117,7 +117,24 @@ def cluster_dots(dots):
     for i in range(len(P)):
         groups.setdefault(find(i), []).append(i)
     cl = [sorted(g, key=lambda i: P[i, 0]) for g in groups.values()]
-    # join words of one Braille line (a space cell leaves a ~10 mm gap)
+    # join words of one Braille line. A space cell leaves a 10.4 mm dot gap, 12.8 mm after a word ending in a
+    # left-column-only cell (a, b, k, l) and +2.4 more when the next word starts right-column-only (capital sign, '=').
+    # Gaps > 10.8 mm join only when B sits on A's cell grid exactly one empty cell on, so separate labels stay apart.
+    def one_space_after(A, B):
+        cells, _, pos = decode_cluster(A, 2.4, 6.4)
+        if not pos:
+            return False
+        k0, c0, _, x, _ = pos[0]
+        x0 = x - c0 * 2.4 - k0 * 6.4
+        bx = B[:, 0].min()
+        for c in (0, 1):
+            k = round((bx - x0 - c * 2.4) / 6.4)
+            # expected gap for one space cell: 10.4 mm, +2.4 if A's last cell has no right column, +2.4 if B starts
+            # in its right column (capital/indicator cells, '=')
+            want = 10.4 + 2.4 * (not cells[-1] & 0b111000) + 2.4 * c
+            if abs(bx - x0 - c * 2.4 - k * 6.4) < 0.8 and k == len(cells) + 1 and abs(bx - A[:, 0].max() - want) < 0.3:
+                return True
+        return False
     merged = True
     while merged:
         merged = False
@@ -126,9 +143,13 @@ def cluster_dots(dots):
                 if i == j:
                     continue
                 A, B = P[cl[i]], P[cl[j]]
-                same_row = abs(A[:, 1].max() - B[:, 1].max()) < 0.8 or abs(A[:, 1].min() - B[:, 1].min()) < 0.8
+                # same Braille line: all dots of A and B fit one 3-row cell grid (cells may lack a top/bottom row)
+                ys = np.concatenate([A[:, 1], B[:, 1]])
+                fr = (ys.max() - ys) / 2.4
+                same_row = np.ptp(ys) <= 5.2 and bool((np.abs(fr - fr.round()) < 0.25).all())
                 gap = B[:, 0].min() - A[:, 0].max()
-                if same_row and 0 < gap <= 10.8 and abs(A[:, 1].mean() - B[:, 1].mean()) < 2.6:
+                if same_row and 0 < gap <= 16.0 and \
+                        (gap <= 10.8 or one_space_after(A, B)):
                     cl[i] = cl[i] + cl[j]
                     del cl[j]
                     merged = True
@@ -295,7 +316,8 @@ def pair_distances(ctx):
         mi = (F == i) & R
         if not mi.any():
             continue
-        dist = ndimage.distance_transform_edt(~mi) * res
+        dist, ind = ndimage.distance_transform_edt(~mi, return_indices=True)
+        dist = dist * res
         others = np.unique(F[R & (F != i) & (F != 0) & (dist < SEP_MM + 0.3)])
         for j in others:
             j = int(j)
@@ -305,6 +327,12 @@ def pair_distances(ctx):
             rr, cc = divmod(k, dj.shape[1])
             key = (min(i, j), max(i, j))
             d = float(dj.flat[k])
+            if 0 < d < SEP_MM:
+                # joined by raised material (e.g. a point dome covering a crossing) -> touching, not a gap
+                ri, ci = ind[0, rr, cc], ind[1, rr, cc]
+                n = int(abs(rr - ri) + abs(cc - ci)) + 2
+                if R[np.linspace(ri, rr, n).round().astype(int), np.linspace(ci, cc, n).round().astype(int)].all():
+                    d = 0.0
             if key not in pairs or d < pairs[key][0]:
                 pairs[key] = (d, ctx.to_mm(rr + r0, cc + c0))
     return pairs
@@ -517,11 +545,21 @@ def check_fidelity(ctx, original):
             er, ec = np.nonzero(edge)
             tolpx = 0.015 * math.hypot(*g.shape)
             dist_ink = ndimage.distance_transform_edt(~ink)
-            # register: bbox init, then coarse-to-fine search over scale/aspect/shift (chamfer to ink)
+            # register: bbox init, then coarse-to-fine search over scale/aspect/shift.
+            # Cost is a TWO-WAY truncated chamfer between edges: plate outline -> original ink edges and
+            # original ink edges -> plate outline (inverse-mapped). One-way chamfer onto filled ink let the
+            # plate shrink inside solid regions (bars) and "match" while covering little of the original.
+            iedge = ink & ~ndimage.binary_erosion(ink, iterations=1)
+            dist_iedge = ndimage.distance_transform_edt(~iedge)
+            dist_pedge = ndimage.distance_transform_edt(~edge)
             rng = np.random.default_rng(0)
             sub = rng.choice(len(er), size=min(2500, len(er)), replace=False)
+            ier, iec = np.nonzero(iedge)
+            isub = rng.choice(len(ier), size=min(2500, len(ier)), replace=False)
+            ier, iec = ier[isub].astype(float), iec[isub].astype(float)
             cr0, cc0 = (db[0] + db[1]) / 2, (db[2] + db[3]) / 2
             ir0, ic0 = (ib[0] + ib[1]) / 2, (ib[2] + ib[3]) / 2
+            cap = tolpx * 2
 
             def project(prm, rows, cols):
                 s_, a_, ty, tx = prm
@@ -530,17 +568,26 @@ def check_fidelity(ctx, original):
                 return rr_, cc2
 
             def cost(prm):
+                s_, a_, ty, tx = prm
                 rr_, cc2 = project(prm, er[sub], ec[sub])
-                return float(np.minimum(dist_ink[rr_, cc2], tolpx * 2).mean())
+                fwd = np.minimum(dist_iedge[rr_, cc2], cap).mean()
+                kr, kc = sr * s_ * a_, sc * s_ / a_
+                pr = (ier - ir0 - ty) / kr + cr0
+                pc = (iec - ic0 - tx) / kc + cc0
+                inside = (pr >= 0) & (pr < dist_pedge.shape[0]) & (pc >= 0) & (pc < dist_pedge.shape[1])
+                bk = np.full(len(pr), cap)
+                bk[inside] = np.minimum(dist_pedge[pr[inside].astype(int), pc[inside].astype(int)] * (kr + kc) / 2,
+                                        cap)
+                return float(fwd + bk.mean())
             best = (cost((1, 1, 0, 0)), (1.0, 1.0, 0.0, 0.0))
-            span = (0.35, 0.1, 0.2 * g.shape[0], 0.2 * g.shape[1])
-            for _ in range(3):
+            span = (0.35, 0.25, 0.2 * g.shape[0], 0.2 * g.shape[1])
+            for _ in range(4):
                 c0 = best[1]
                 for s_ in np.linspace(c0[0] - span[0], c0[0] + span[0], 7):
-                    for a_ in np.linspace(c0[1] - span[1], c0[1] + span[1], 3):
+                    for a_ in np.linspace(c0[1] - span[1], c0[1] + span[1], 5):
                         for ty in np.linspace(c0[2] - span[2], c0[2] + span[2], 7):
                             for tx in np.linspace(c0[3] - span[3], c0[3] + span[3], 7):
-                                if s_ <= 0.2:
+                                if s_ <= 0.2 or a_ <= 0.2:
                                     continue
                                 cst = cost((s_, a_, ty, tx))
                                 if cst < best[0]:
@@ -552,7 +599,6 @@ def check_fidelity(ctx, original):
             pm = np.zeros(g.shape, bool)
             pm[mr, mc] = True
             dist_plate = ndimage.distance_transform_edt(~pm)
-            iedge = ink & ~ndimage.binary_erosion(ink, iterations=1)
             back = float((dist_plate[iedge] <= tolpx).mean()) if iedge.any() else 0.0
             ov = np.stack([g, g, g], -1).astype(np.uint8)
             ov = (0.55 * ov + 0.45 * 255).astype(np.uint8)

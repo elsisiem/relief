@@ -17,6 +17,9 @@ LEADER_H = 0.9
 TEX_H = 0.45         # texture element height
 SOLID_H = 0.6
 POINT_H = 1.2
+# a point sitting on a line/curve is enlarged and raised well above the 1.0 mm line so a fingertip can tell it apart
+ON_LINE_POINT_R = 2.5
+ON_LINE_POINT_H = 2.0
 # ADA 703.3 Braille geometry
 DOT_D = 1.55         # base diameter 1.5-1.6
 DOT_H = 0.75         # height 0.6-0.9
@@ -212,6 +215,24 @@ class Plate:
                 h = height * np.clip((hw + 0.1 - d) / 0.2, 0, 1)
                 np.maximum(layer[sl], h, out=layer[sl])
 
+    def _on_stroke(self, c, r):
+        """True if the point centre lies on (or within its radius of) a raised line, curve or axis."""
+        q = np.asarray(c, float)
+        for it in self.items:
+            if it["kind"] not in ("line", "curve", "axes") or not it.get("segs"):
+                continue
+            hw = it.get("width", 1.2) / 2
+            for seg in it["segs"]:
+                S = np.asarray(seg, float)
+                if len(S) < 2:
+                    continue
+                A, B = S[:-1], S[1:]
+                AB = B - A
+                t = np.clip(((q - A) * AB).sum(1) / np.maximum((AB ** 2).sum(1), 1e-12), 0, 1)
+                if np.hypot(*(A + t[:, None] * AB - q).T).min() <= r + hw:
+                    return True
+        return False
+
     def _dome(self, layer, c, R, Hh):
         w = self._win(c[0] - R - .3, c[0] + R + .3, c[1] - R - .3, c[1] + R + .3)
         if w is None:
@@ -296,7 +317,11 @@ class Plate:
             if it["kind"] == "area":
                 self._area(h, fm, fid, it)
             elif it["kind"] == "point":
-                self._max_into(h, fm, fid, lambda L, it=it: self._dome(L, it["c"], it["r"], POINT_H))
+                R, Hh = it["r"], POINT_H
+                if self._on_stroke(it["c"], R):
+                    R, Hh = max(R, ON_LINE_POINT_R), ON_LINE_POINT_H
+                    feats[-1]["on_line"] = True
+                self._max_into(h, fm, fid, lambda L, it=it, R=R, Hh=Hh: self._dome(L, it["c"], R, Hh))
             else:
                 self._max_into(h, fm, fid, lambda L, it=it: self._stroke(L, it["segs"], it["width"],
                                                                           LINE_H))

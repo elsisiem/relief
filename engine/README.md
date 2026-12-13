@@ -28,7 +28,7 @@ mm, origin bottom-left, plate 250 x 180 mm (`p.W`, `p.H`). Keep everything ≥ 5
 | `p.curve(f, x=(a,b), width=1.2)` | function graph in data units, clipped to the axes y-range. |
 | `p.line([(x,y),...], width=1.2, closed=False, data=False)` | raised polyline (1.0 mm high). Lines that meet/cross are fine. |
 | `p.area(polygon, texture="dots"\|"lines"\|"grid"\|"solid"\|None, outline=True, data=False)` | textured region with raised outline. Later areas paint over earlier ones (nest inner regions after outer). Max 5 textures per plate. |
-| `p.point((x,y), r=1.5, data=False)` | raised dome marker (r ≥ 1.5 mm, never Braille-sized). |
+| `p.point((x,y), r=1.5, data=False)` | raised dome marker (r ≥ 1.5 mm, never Braille-sized). A point on a line/curve/axis is auto-enlarged to r ≥ 2.5 mm and raised 2.0 mm (lines are 1.0) so it is distinct by touch. |
 | `p.label(text, at=(x,y), leader_to=None, anchor="left", data=False, key=None)` | UEB Grade 1 Braille. `at` = anchor point of the Braille line at its vertical middle (`anchor` left/center/right). `leader_to=(x,y)` draws a leader that starts 2 mm off the label and must END ON the target feature. |
 | `p.expect(features=N, tol=0)` | how many separate raised objects a fingertip should find (Braille and leaders excluded; touching things = one object; textures don't count, their outlines do). |
 | helpers | `p.rect(l,b,r,t)`, `p.circle((cx,cy), r)`, `p.ellipse((cx,cy), rx, ry, angle=0)` return polygons (mm) for `area`/`line(closed=True)`. |
