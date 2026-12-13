@@ -230,7 +230,10 @@ const handlers = {
     } else engineEv = readJson(path.join(dir, 'evidence.json'));
     // independent droid review
     let review = null, rj = null;
-    if (!ver.build_error) {
+    // The independent droid confirms plates the deterministic checks pass (or could not decide). An engine FAIL already
+    // reopens the trace, so we do not spend ~5 min of droid time re-confirming it.
+    if (!ver.build_error && engineEv.verdict !== 'FAIL') {
+      await reply(p, 'inspector', claim.task.id, `Deterministic checks: ${engineEv.verdict}. Handing to the independent evidence-check droid (.factory/droids/evidence-check.md) for a second opinion.`);
       const rr = await factory('evidence', [dir, '--original', path.join(RUNS, p.id, 'original.png')]);
       rj = rr.json; review = rr.json?.result || readJson(path.join(dir, 'review.json'));
     }

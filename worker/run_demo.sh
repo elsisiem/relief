@@ -9,7 +9,7 @@ WS_DIR="${1:-factory/samples/worksheet-1}"
 echo "== intake $WS_DIR"
 OUT=$(node worker/intake.mjs "$WS_DIR" --title "${TITLE:-Algebra & Biology worksheet 1}")
 echo "$OUT"
-WS=$(node -e 'const j=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(j.wsId)' <<<"$OUT")
+WS=$(grep -oE '"wsId": "[^"]+"' <<<"$OUT" | cut -d'"' -f4)
 echo "== worker (ws=$WS, concurrency 3, Ctrl-C stops after in-flight jobs)"
 node worker/worker.mjs --ws "$WS" --until-settled --timeout "${TIMEOUT_MIN:-45}"
 echo "== done. Trace pages: ${RELIEF_PUBLIC_URL:-https://relief-tawny.vercel.app}/trace/<plateId>  ws=$WS"
