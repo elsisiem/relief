@@ -1,0 +1,3 @@
+{"id":"worksheet-2","title":"Grade 7 Geography - Kestrel Island","pdf":"worksheet.pdf","figures":[
+ {"file":"fig1_island_map.png","title":"Land use on Kestrel Island","question":"Which region is north-east of the forest?","expect":"MAKE"},
+ {"file":"fig2_line_chart.png","title":"Monthly temperature in Kestrel Town","question":"Which month is warmest?","expect":"MAKE"}]}

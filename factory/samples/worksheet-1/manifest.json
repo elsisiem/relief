@@ -1,0 +1,5 @@
+{"id":"worksheet-1","title":"Grade 7 Science & Maths - Worksheet 4","pdf":"worksheet.pdf","figures":[
+ {"file":"fig4_clipart_sun.png","title":"Sunny day clip-art","question":"","expect":"DESCRIBE"},
+ {"file":"fig1_parabola.png","title":"Graph of y = x^2 - 4","question":"Where does the graph cross the x-axis?","expect":"MAKE"},
+ {"file":"fig2_bar_chart.png","title":"Favourite pets in Class 7B","question":"How many more students chose Dog than Cat?","expect":"MAKE"},
+ {"file":"fig3_animal_cell.png","title":"A typical animal cell","question":"Name the part that controls the cell.","expect":"MAKE"}]}
