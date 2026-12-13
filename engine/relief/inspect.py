@@ -133,7 +133,15 @@ def cluster_dots(dots):
             # in its right column (capital/indicator cells, '=')
             want = 10.4 + 2.4 * (not cells[-1] & 0b111000) + 2.4 * c
             if abs(bx - x0 - c * 2.4 - k * 6.4) < 0.8 and k == len(cells) + 1 and abs(bx - A[:, 0].max() - want) < 0.3:
-                return True
+                if c == 0:
+                    return True
+                # B starting in a right column is ambiguous with a separate label that just happens to sit one
+                # column off A's grid (e.g. "fish" / "bird" under neighbouring bars). Join only if B reads as
+                # valid Braille shifted onto A's grid and not on its own left-aligned grid.
+                top = max(A[:, 1].max(), B[:, 1].max())
+                bad = lambda o: braille.decode(_cells_at(B, o, top)).count("?")
+                if bad(bx - 2.4) < bad(bx):
+                    return True
         return False
     merged = True
     while merged:
@@ -157,6 +165,18 @@ def cluster_dots(dots):
             if merged:
                 break
     return [{"idx": c, "pts": P[c]} for c in cl]
+
+
+def _cells_at(pts, x0, top, p=2.4, Pc=6.4):
+    """Cells of pts on a fixed grid (cell 0 left column at x0, top row at top)."""
+    cells = {}
+    for x, y in pts:
+        r, k, c = min((abs(x - x0 - c * p - k * Pc), k, c) for c in (0, 1)
+                      for k in [int(round((x - x0 - c * p) / Pc))])
+        row = int(round((top - y) / p))
+        if 0 <= row <= 2 and k >= 0:
+            cells[k] = cells.get(k, 0) | (1 << (row + 3 * c))
+    return [cells.get(k, 0) for k in range(max(cells) + 1)] if cells else []
 
 
 def decode_cluster(pts, p, Pc):
