@@ -1,0 +1,5 @@
+{"id":"openstax-1","title":"OpenStax: real textbook figures (CC BY 4.0)","figures":[
+ {"file":"fig4_deer_photo.png","title":"Deer running through tall grass (photo)","question":"","expect":"DESCRIBE"},
+ {"file":"fig1_parabola.png","title":"Graph of a quadratic function with intercepts, vertex and axis of symmetry","question":"Where is the vertex of the parabola?","expect":"MAKE"},
+ {"file":"fig2_bar_graduates.png","title":"Bar graph: percent of graduates by geographic region","question":"Which region has the most graduates?","expect":"MAKE"},
+ {"file":"fig3_animal_cell.png","title":"A typical animal cell (organelles)","question":"Which organelle holds the chromatin and nucleolus?","expect":"MAKE"}]}
