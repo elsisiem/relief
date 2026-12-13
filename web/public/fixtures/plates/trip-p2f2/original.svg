@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 180" width="1000" height="720"><defs>
+<pattern id="t-dots" width="3.6" height="3.6" patternUnits="userSpaceOnUse"><circle cx="1.8" cy="1.8" r="0.7" fill="#16130f"/></pattern>
+<pattern id="t-lines" width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="3.4" height="1.1" fill="#16130f"/></pattern>
+<pattern id="t-grid" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 .5H4M.5 0V4" stroke="#16130f" stroke-width="1"/></pattern>
+<filter id="finger" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+  <feGaussianBlur stdDeviation="2.1"/>
+  <feComponentTransfer><feFuncA type="table" tableValues="0 0 0.05 0.5 0.95 1 1 1"/></feComponentTransfer>
+</filter></defs><rect width="250" height="180" fill="#ffffff"/><path d="M30 150H170M30 20V150" stroke="#222" stroke-width=".6"/><path d="M30.00 150.00L65.00 101.25L100.00 101.25L135.00 36.25L170.00 28.13" fill="none" stroke="#c0392b" stroke-width="1"/><circle cx="30" cy="150" r="1.4" fill="#c0392b"/><circle cx="65" cy="101.25" r="1.4" fill="#c0392b"/><circle cx="100" cy="101.25" r="1.4" fill="#c0392b"/><circle cx="135" cy="36.25" r="1.4" fill="#c0392b"/><circle cx="170" cy="28.125" r="1.4" fill="#c0392b"/>
+<g font-family="Georgia,serif" font-size="5.5" fill="#222"><text x="150" y="162">time (h)</text><text x="10" y="16">distance (km)</text></g><text x="60" y="12" font-family="Georgia,serif" font-size="6.5" fill="#222">Figure 4. A bicycle trip</text></svg>

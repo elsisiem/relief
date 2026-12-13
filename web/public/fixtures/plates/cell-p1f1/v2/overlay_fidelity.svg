@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 180" width="1000" height="720"><defs>
+<pattern id="t-dots" width="3.6" height="3.6" patternUnits="userSpaceOnUse"><circle cx="1.8" cy="1.8" r="0.7" fill="#16130f"/></pattern>
+<pattern id="t-lines" width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="3.4" height="1.1" fill="#16130f"/></pattern>
+<pattern id="t-grid" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 .5H4M.5 0V4" stroke="#16130f" stroke-width="1"/></pattern>
+<filter id="finger" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+  <feGaussianBlur stdDeviation="2.1"/>
+  <feComponentTransfer><feFuncA type="table" tableValues="0 0 0.05 0.5 0.95 1 1 1"/></feComponentTransfer>
+</filter></defs><rect width="250" height="180" fill="#ffffff"/><ellipse cx="88" cy="92" rx="76" ry="64" fill="#fdf1d7" opacity=".7"/><circle cx="62" cy="92" r="23" fill="#c9b6e8" opacity=".7"/>
+<ellipse cx="128" cy="62" rx="14" ry="6.5" fill="#f2a65a" opacity=".7"/><ellipse cx="128" cy="76.4" rx="14" ry="6.5" fill="#f2a65a" opacity=".7"/><circle cx="118" cy="122" r="13" fill="#bfe3ee" opacity=".7"/>
+<g fill="none" stroke="#0b6bcb" stroke-width=".9"><ellipse cx="88" cy="92" rx="76" ry="64"/><circle cx="62" cy="92" r="23"/><ellipse cx="128" cy="62" rx="14" ry="6.5"/><ellipse cx="128" cy="84.6" rx="14" ry="6.5"/><circle cx="118" cy="122" r="13"/></g>
+<text x="150" y="88" font-family="ui-sans-serif,system-ui,sans-serif" font-size="5" fill="#0b6bcb">moved 8.2 mm for separation</text></svg>

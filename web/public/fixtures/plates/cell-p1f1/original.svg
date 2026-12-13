@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 180" width="1000" height="720"><defs>
+<pattern id="t-dots" width="3.6" height="3.6" patternUnits="userSpaceOnUse"><circle cx="1.8" cy="1.8" r="0.7" fill="#16130f"/></pattern>
+<pattern id="t-lines" width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="3.4" height="1.1" fill="#16130f"/></pattern>
+<pattern id="t-grid" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 .5H4M.5 0V4" stroke="#16130f" stroke-width="1"/></pattern>
+<filter id="finger" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+  <feGaussianBlur stdDeviation="2.1"/>
+  <feComponentTransfer><feFuncA type="table" tableValues="0 0 0.05 0.5 0.95 1 1 1"/></feComponentTransfer>
+</filter></defs><rect width="250" height="180" fill="#ffffff"/><ellipse cx="88" cy="92" rx="76" ry="64" fill="#fdf1d7" stroke="#c98a2b" stroke-width="1"/>
+<circle cx="62" cy="92" r="23" fill="#c9b6e8" stroke="#6b4fa3" stroke-width=".8"/><circle cx="56" cy="88" r="7" fill="#8f6fc9"/>
+<ellipse cx="128" cy="62" rx="14" ry="6.5" fill="#f2a65a" stroke="#b5651d" stroke-width=".6"/>
+<path d="M117 62q3-5 6 0t6 0 6 0" fill="none" stroke="#b5651d" stroke-width=".6"/>
+<ellipse cx="128" cy="76.4" rx="14" ry="6.5" fill="#f2a65a" stroke="#b5651d" stroke-width=".6"/>
+<path d="M117 76.4q3-5 6 0t6 0 6 0" fill="none" stroke="#b5651d" stroke-width=".6"/>
+<circle cx="118" cy="122" r="13" fill="#bfe3ee" stroke="#4d93a8" stroke-width=".8"/>
+<g font-family="Georgia,serif" font-size="6" fill="#222">
+<text x="178" y="38">nucleus</text><text x="178" y="68">cell membrane</text><text x="178" y="98">mitochondria</text><text x="178" y="140">vacuole</text></g>
+<g stroke="#444" stroke-width=".4"><path d="M176 36L84 86M176 66L162 104M176 96L143 70M176 138L131 124"/></g>
+<text x="12" y="14" font-family="Georgia,serif" font-size="6.5" fill="#222">Figure 1. Parts of an animal cell</text></svg>
