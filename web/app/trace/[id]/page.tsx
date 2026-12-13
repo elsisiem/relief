@@ -170,7 +170,7 @@ export default async function TracePage({ params }: Props) {
             </ol>
           ) : <div className="glass empty">No Board events recorded yet.</div>}
         </div>
-        <aside className="trace-side" aria-label="The figure this trace is about">
+        <div className="trace-side" role="group" aria-label="The figure this trace is about">
           {plate.original_url ? (
             <figure className="sheet" style={{ margin: 0 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -194,7 +194,7 @@ export default async function TracePage({ params }: Props) {
               <figcaption style={{ padding: "8px 12px", fontSize: "0.8rem", color: "#4a443b" }}>Fingertip view</figcaption>
             </figure>
           ) : null}
-        </aside>
+        </div>
       </section>
     </div>
   );

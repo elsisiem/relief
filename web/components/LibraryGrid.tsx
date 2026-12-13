@@ -46,7 +46,7 @@ export function LibraryGrid({ items, publishedCount }: { items: LibItem[]; publi
               <Link className="card glass" href={`/plate/${encodeURIComponent(it.id)}`}>
                 <div className="card-art">{it.thumb}</div>
                 <div className="card-body">
-                  <h3>{it.title}</h3>
+                  <h2 className="h3">{it.title}</h2>
                   <p className="muted" style={{ fontSize: "0.86rem" }}>{[...it.tags, it.worksheet].filter(Boolean).join(" · ")}</p>
                   <div className="row" style={{ ["--gap" as string]: "6px" }}>
                     <span className={`chip ${it.state === "published" || it.state === "approved" ? "PASS" : it.state === "awaiting_approval" ? "BLOCKED" : ""}`}>{it.stateLabel}</span>

@@ -5,7 +5,7 @@
   --sheet: #fbf9f4;
   --ink: #1b1814;
   --ink-2: #4a443b;
-  --ink-3: #6f675b;
+  --ink-3: #635b4f;
   --line: rgba(40, 30, 12, 0.13);
   --line-2: rgba(40, 30, 12, 0.07);
   --glass: rgba(255, 253, 248, 0.62);
@@ -73,7 +73,7 @@ main:focus { outline: none; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 480; letter-spacing: -0.015em; line-height: 1.08; margin: 0; text-wrap: balance; font-optical-sizing: auto; }
 h1 { font-size: clamp(2.3rem, 5.6vw, 4.3rem); letter-spacing: -0.028em; }
 h2 { font-size: clamp(1.5rem, 2.6vw, 2.05rem); }
-h3 { font-size: 1.18rem; line-height: 1.25; letter-spacing: -0.005em; }
+h3, .h3 { font-size: 1.18rem; line-height: 1.25; letter-spacing: -0.005em; }
 p { margin: 0; text-wrap: pretty; }
 a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 3px; }
 a:hover { text-decoration-color: currentColor; }
