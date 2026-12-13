@@ -22,6 +22,22 @@ async function getJson<T>(url: string, stamp?: Date | string): Promise<T | null>
   }
 }
 
+/**
+ * Overwritten blobs are served stale by the CDN for a minute or more, and query strings do not bust that cache.
+ * Writers therefore also save immutable copies at <dir>/rev/<ms>.json; list() is always fresh, so the newest rev is the truth.
+ */
+export function newestRev<T extends { pathname: string }>(blobs: T[], dir: string): T | undefined {
+  let best: T | undefined;
+  let bestN = -1;
+  const prefix = `${dir}/rev/`;
+  for (const b of blobs) {
+    if (!b.pathname.startsWith(prefix)) continue;
+    const n = Number(b.pathname.slice(prefix.length).replace(/\.json$/, ""));
+    if (Number.isFinite(n) && n > bestN) { bestN = n; best = b; }
+  }
+  return best;
+}
+
 const dirOf = (u?: string) => (u ? u.split("?")[0].replace(/\/[^/]*$/, "") : undefined);
 const abs = (base: string | undefined, f?: string) => (!f ? undefined : /^(https?:)?\/\//.test(f) || f.startsWith("/") ? f : base ? `${base}/${f}` : f);
 
@@ -84,10 +100,20 @@ async function loadFromBlob(): Promise<Snapshot | null> {
 
   const loadPlates = async (files: ListBlobResultBlob[]) => (
     await Promise.all(
-      files.map(async (pf): Promise<Plate | null> => {
-        const p = await getJson<Plate>(pf.url, pf.uploadedAt);
+      files.map(async (pf0): Promise<Plate | null> => {
+        const dir = pf0.pathname.replace(/\/plate\.json$/, "");
+        const rev = newestRev(blobs, dir);
+        const pf = rev ?? pf0;
+        let p: Plate | null;
+        if (rev) {
+          p = (await getJson<Plate>(rev.url)) ?? (await getJson<Plate>(pf0.url));
+        } else {
+          // No immutable revs yet: the plain URL and its ?download=1 twin are cached separately, so read both and keep the newer.
+          const [a, b] = await Promise.all([getJson<Plate>(pf0.url), getJson<Plate>(`${pf0.url}?download=1`)]);
+          const age = (x: Plate | null) => (x ? `${x.updated ?? ""}|${String(x.events?.length ?? 0).padStart(6, "0")}` : "");
+          p = age(b) > age(a) ? b : a ?? b;
+        }
         if (!p || typeof p !== "object") return null;
-        const dir = pf.pathname.replace(/\/plate\.json$/, "");
         const id = p.id ?? dir.split("/").pop()!;
         const find = (rel: string) => by.get(`${dir}/${rel}`);
         const original = blobs.find((b) => b.pathname.startsWith(`${dir}/original.`));
@@ -142,10 +168,10 @@ async function loadFromBlob(): Promise<Snapshot | null> {
     )
   ).filter((w): w is Worksheet => !!w && typeof w === "object");
 
-  const rb = by.get("relief/rules.json");
+  const rb = newestRev(blobs, "relief/rules") ?? by.get("relief/rules.json");
   const rules = normRules(rb ? await getJson<unknown>(rb.url, rb.uploadedAt) : null, plates);
 
-  const drb = by.get("relief/demo/rules.json");
+  const drb = newestRev(blobs, "relief/demo/rules") ?? by.get("relief/demo/rules.json");
   const demoRules = normRules(drb ? await getJson<unknown>(drb.url, drb.uploadedAt) : null, demo);
 
   plates.sort((a, b) => +new Date(lastT(b)) - +new Date(lastT(a)));
