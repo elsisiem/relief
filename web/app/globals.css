@@ -9,7 +9,7 @@
   --line: rgba(40, 30, 12, 0.13);
   --line-2: rgba(40, 30, 12, 0.07);
   /* glass tokens, ported from the Mushaf/Qamat Compose design system (Theme.kt, Glass.kt) */
-  --glass: rgba(255, 253, 248, 0.66);
+  --glass: rgba(255, 253, 248, 0.54);
   --glass-strong: rgba(255, 253, 248, 0.86);
   --glass-solid: #fffdf8;
   --glass-sheet: rgba(237, 231, 218, 0.74);
@@ -472,6 +472,7 @@ details > summary { list-style-position: inside; }
   .glass, .sheet, .well, .btn, .stage, .drop, .hero-plate, .card, .search, .ver, .dl, .status, .readback, .learned, .decision textarea, .tl-card, .label-btn, .diff { corner-shape: squircle; }
   .btn { border-radius: 20px; } .btn.sm { border-radius: 16px; } .stage, .hero-plate { border-radius: 20px; }
   .nav-in, .hero-tag, .seg, .chip, .tag, .banner, .tv-tip { corner-shape: round; }
+  .glass::after, .rim::after { corner-shape: inherit; }
 }
 /* buttons, chips and tags rest on glass: tinted fill, lit rim, no second blur */
 .btn { background: var(--glass-strong); box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge), 0 6px 14px -8px rgba(54, 42, 20, 0.4); }
@@ -505,7 +506,7 @@ details > summary { list-style-position: inside; }
 .foot a { padding-block: 8px; }
 
 /* ── hero: a twin-vision headline. Braille first, the print comes up where it is touched. ── */
-.hero { position: relative; isolation: isolate; align-items: start; }
+.hero { position: relative; isolation: isolate; align-items: start; padding-block: clamp(28px, 5vw, 60px) clamp(20px, 3vw, 36px); }
 .hero::before { /* the reading lamp follows the hand */
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: var(--lamp, 0); transition: opacity 0.6s var(--ease);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
@@ -513,14 +514,14 @@ details > summary { list-style-position: inside; }
 }
 @media (prefers-color-scheme: dark) { .hero::before { background: radial-gradient(380px circle at var(--mx, 30%) var(--my, 30%), rgba(255, 236, 200, 0.13), rgba(255, 236, 200, 0) 70%); } }
 .tv { --d: clamp(4.1px, 0.56vw, 6.6px); position: relative; margin: 0; font-size: calc(var(--d) * 6.6); line-height: 1.05; letter-spacing: -0.02em; touch-action: pan-y; cursor: default; -webkit-tap-highlight-color: transparent; }
-.tv-line { display: flex; flex-wrap: wrap; gap: calc(var(--d) * 3.4) calc(var(--d) * 4.6); }
-.tv-word { --sx: 0.7; --sy: 0.72; display: inline-grid; gap: calc(var(--d) * 1.5); justify-items: start; align-content: start; }
+.tv-line { display: flex; flex-wrap: wrap; gap: calc(var(--d) * 2.6) calc(var(--d) * 4.6); }
+.tv-word { --sx: 0.7; --sy: 0.72; display: inline-grid; gap: calc(var(--d) * 1.2); justify-items: start; align-content: start; }
 .tv-br { display: inline-flex; gap: calc(var(--d) * 1.15); }
 .tv-cell { display: grid; grid-template-columns: repeat(2, var(--d)); grid-template-rows: repeat(3, var(--d)); grid-auto-flow: column; gap: calc(var(--d) * 0.55); }
 .tv-dot { width: var(--d); height: var(--d); border-radius: 50%; }
 .tv-dot.on {
-  background: radial-gradient(circle at calc(50% - var(--sx) * 24%) calc(50% - var(--sy) * 24%), #fff 0, #f6f1e6 42%, #cfc4ad 100%);
-  box-shadow: calc(var(--sx) * var(--d) * 0.36) calc(var(--sy) * var(--d) * 0.36) calc(var(--d) * 0.34) rgba(60, 44, 16, 0.62), calc(var(--sx) * -0.6px) calc(var(--sy) * -0.6px) 0.6px rgba(255, 255, 255, 0.95);
+  background: radial-gradient(circle at calc(50% - var(--sx) * 26%) calc(50% - var(--sy) * 26%), #fffefb 0, #efe8d9 46%, #b3a68b 100%);
+  box-shadow: calc(var(--sx) * var(--d) * 0.42) calc(var(--sy) * var(--d) * 0.42) calc(var(--d) * 0.26) rgba(44, 31, 8, 0.82), calc(var(--sx) * var(--d) * 0.8) calc(var(--sy) * var(--d) * 0.8) calc(var(--d) * 0.9) rgba(44, 31, 8, 0.3), calc(var(--sx) * -0.7px) calc(var(--sy) * -0.7px) 0.6px rgba(255, 255, 255, 0.95);
   transition: background 0.5s var(--ease);
 }
 .tv-word.read .tv-dot.on { background: radial-gradient(circle at calc(50% - var(--sx) * 24%) calc(50% - var(--sy) * 24%), #8a8072 0, #3a342c 55%, #1b1814 100%); }
@@ -533,13 +534,13 @@ details > summary { list-style-position: inside; }
 .tv.all .tv-dot.on { background: radial-gradient(circle at calc(50% - var(--sx) * 24%) calc(50% - var(--sy) * 24%), #8a8072 0, #3a342c 55%, #1b1814 100%); }
 @media (prefers-color-scheme: dark) { .tv.all .tv-dot.on { background: radial-gradient(circle at calc(50% - var(--sx) * 24%) calc(50% - var(--sy) * 24%), #fff6e2 0, #cfc3aa 55%, #8f846e 100%); } }
 /* the fingertip: a drop of glass that rides the dots */
-.tv-tip { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; pointer-events: none; opacity: 0; translate: var(--tx, 0px) var(--ty, 0px); scale: 0.7; transition: opacity 0.3s var(--ease), scale 0.3s var(--ease); will-change: translate;
-  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06) 60%); -webkit-backdrop-filter: blur(1.5px) saturate(1.4) brightness(1.06); backdrop-filter: blur(1.5px) saturate(1.4) brightness(1.06);
-  box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge), inset 0 -8px 14px -8px rgba(255, 255, 255, 0.7), 0 10px 22px -10px rgba(54, 42, 20, 0.5); }
+.tv-tip { position: absolute; left: 0; top: 0; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; pointer-events: none; opacity: 0; translate: var(--tx, 0px) var(--ty, 0px); scale: 0.7; transition: opacity 0.3s var(--ease), scale 0.3s var(--ease); will-change: translate;
+  background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.03) 55%); -webkit-backdrop-filter: saturate(1.5) brightness(1.05) contrast(1.08); backdrop-filter: saturate(1.5) brightness(1.05) contrast(1.08);
+  box-shadow: inset 0 1.5px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge), inset 0 -9px 14px -9px rgba(255, 255, 255, 0.65), inset 0 9px 14px -11px rgba(54, 42, 20, 0.2), 0 12px 22px -12px rgba(54, 42, 20, 0.5); }
 .tv.touching .tv-tip { opacity: 1; scale: 1; }
 @media (pointer: coarse) { .tv { -webkit-user-select: none; user-select: none; } }
-.tv-help { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; font-size: 0.92rem; color: var(--ink-2); max-width: 60ch; }
-.tv-help p { flex: 1 1 26ch; }
+.tv-help { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; font-size: 0.9rem; color: var(--ink-2); max-width: 62ch; }
+.tv-help p { flex: 1 1 30ch; }
 @media (prefers-reduced-motion: reduce) {
   .tv-print { opacity: 1; transform: none; filter: none; } .tv-tip, .hero::before { display: none; }
   .tv-dot.on { background: radial-gradient(circle at 33% 33%, #8a8072 0, #3a342c 55%, #1b1814 100%); }

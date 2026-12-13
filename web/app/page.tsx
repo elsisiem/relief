@@ -42,15 +42,14 @@ export default async function Home() {
         <div className="stack" style={{ ["--gap" as string]: "22px" }}>
           <TouchHeadline id="hero-title" text="By hand, one tactile graph takes a teacher about 1.5 hours." />
           <p className="lede">
-            Her blind student needs it in class tomorrow, along with everyone else. RELIEF takes the worksheet, redraws each figure as a swell-paper
-            page and a 3D-printable plate with Braille labels, then measures the finished plate: it reads the Braille back off the mesh and checks
-            what a fingertip can tell apart. Nothing reaches the student until a teacher approves it.
+            Her blind student needs it in class tomorrow, with everyone else. RELIEF redraws each figure on the worksheet as a swell-paper page and a
+            3D-printable plate with Braille, then measures the finished plate. Nothing reaches the student until a teacher approves it.
           </p>
-          <p className="fineprint">1.5 hours is our working estimate. Hand-made figures run from about 30 minutes to 3 hours each.</p>
           <div className="row" style={{ ["--gap" as string]: "12px" }}>
             <a className="btn primary" href="#intake">Drop a worksheet</a>
             {feature ? <Link className="btn" href={`/plate/${encodeURIComponent(feature.id)}`}>{fv?.evidence?.verdict === "PASS" ? "Open a checked plate" : "Open the latest plate"}</Link> : null}
           </div>
+          <p className="fineprint">1.5 hours is our working estimate. Made by hand, a figure takes from about 30 minutes to 3 hours.</p>
         </div>
         {feature && fv?.preview_url ? (
           <div className="hero-art">

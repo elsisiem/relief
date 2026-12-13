@@ -98,7 +98,7 @@ export function TouchHeadline({ id, text }: { id: string; text: string }) {
   };
 
   return (
-    <div className="stack" style={{ ["--gap" as string]: "18px" }}>
+    <div className="stack" style={{ ["--gap" as string]: "14px" }}>
       <h1 id={id} ref={h} className={`tv${all ? " all" : ""}`}>
         <span className="sr-only">{text}</span>
         <span className="tv-line" aria-hidden="true">
@@ -121,8 +121,8 @@ export function TouchHeadline({ id, text }: { id: string; text: string }) {
       <div className="tv-help">
         <p>
           {live
-            ? "The headline is embossed in uncontracted Braille. Run a finger or the cursor along the dots and the print comes up under it."
-            : "The headline is embossed in uncontracted Braille, with its print underneath, the way a twin-vision book is set."}
+            ? "This headline is set in uncontracted Braille. Run a finger or the cursor along the dots and the print comes up."
+            : "This headline is set in uncontracted Braille with its print underneath, the way a twin-vision book is."}
         </p>
         {live ? <button type="button" className="btn sm" onClick={toggle}>{all ? "Feel it again" : "Show the print"}</button> : null}
       </div>
