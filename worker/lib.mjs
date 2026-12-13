@@ -28,6 +28,17 @@ export async function putFile(pathname, body, contentType) {
   return r.url;
 }
 export const putJson = (pathname, obj) => putFile(pathname, JSON.stringify(obj, null, 2), 'application/json');
+// Immutable revision next to an overwritten JSON (public CDN caches overwrites 60-100 s); keep the newest `keep`.
+export async function putRev(prefix, obj, keep = 3) {
+  const url = await putJson(`${prefix}${Date.now()}.json`, obj);
+  try {
+    const revs = (await listBlobs(prefix)).sort((a, b) => (a.pathname > b.pathname ? -1 : 1));
+    if (revs.length > keep) await del(revs.slice(keep).map((b) => b.url));
+  } catch (e) { log('rev prune', prefix, e.message); }
+  return url;
+}
+// relief/rules.json + relief/rules/rev/<ms>.json
+export async function putRules(obj) { const url = await putJson('relief/rules.json', obj); await putRev('relief/rules/rev/', obj); return url; }
 const CT = { '.png': 'image/png', '.pdf': 'application/pdf', '.stl': 'model/stl', '.json': 'application/json', '.py': 'text/x-python', '.npy': 'application/octet-stream', '.txt': 'text/plain', '.brf': 'text/plain' };
 export const ctype = (f) => CT[path.extname(f).toLowerCase()] || 'application/octet-stream';
 
@@ -66,7 +77,11 @@ export function savePlate(p) {
   plateCache.set(p.id, p);
   // serialize uploads per plate so an older write never lands after a newer one
   const prev = saveChain.get(p.id) || Promise.resolve();
-  const next = prev.catch(() => {}).then(() => putJson(`relief/plates/${p.id}/plate.json`, plateCache.get(p.id)));
+  const next = prev.catch(() => {}).then(async () => {
+    const obj = plateCache.get(p.id);
+    await putJson(`relief/plates/${p.id}/plate.json`, obj);
+    await putRev(`relief/plates/${p.id}/rev/`, obj); // immutable copy: the CDN serves overwritten JSON stale
+  });
   saveChain.set(p.id, next);
   return next;
 }

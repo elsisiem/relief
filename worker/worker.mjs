@@ -9,11 +9,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import {
-  team, as, log, putFile, putJson, listBlobs, fetchJson, del, loadPlate, loadPlateRemote, savePlate, flushSaves, event, act,
+  team, as, log, putFile, putJson, putRules, listBlobs, fetchJson, del, loadPlate, loadPlateRemote, savePlate, flushSaves, event, act,
   reply, withLease, plateUrl, vdir, ctype, APP_DIR, RUNS, CHANNEL_ROOT, MAX_LOOPS, ROLE_OF,
 } from './lib.mjs';
 import * as engine from './engine.mjs';
 import { intake } from './intake.mjs';
+import { compileAndSweep } from './rules.mjs';
 
 const args = process.argv.slice(2); const F = {};
 for (let i = 0; i < args.length; i++) if (args[i].startsWith('--')) F[args[i].slice(2)] = (args[i + 1] && !args[i + 1].startsWith('--')) ? args[++i] : true;
@@ -75,7 +76,7 @@ async function createTask(p, { step, v, text, needs, cause }) {
   const labels = { step, plate: p.id, ws: p.wsId, ...(v ? { v: String(v) } : {}), ...(cause ? { cause } : {}) };
   const { task } = await as('intake').tasks.create(p.board.channel, { text, labels, needs });
   p.board.history.push({ step, v, id: task.id, cause, t: new Date().toISOString() });
-  event(p, { actor: 'intake', type: 'task_created', text: `Board task created: ${step}${v ? ' v' + v : ''}${needs?.length ? ' (needs ' + needs.length + ')' : ''}`, task: task.id, data: { step, v, cause } });
+  event(p, { actor: 'intake', type: cause === 'rule_regression' ? 'rule_regression' : 'task_created', text: `Board task created: ${step}${v ? ' v' + v : ''}${needs?.length ? ' (needs ' + needs.length + ')' : ''}`, task: task.id, data: { step, v, cause } });
   return task.id;
 }
 
@@ -88,7 +89,7 @@ async function reloop(p, { feedbackFile, cause, why, target, newInspect }) {
     const v = latest(p).v + 1;
     p.pending_feedback = { v, file: rel(feedbackFile), cause };
     const tag = `${p.title} (${p.id})`;
-    const tr = await createTask(p, { step: 'trace', v, cause, text: `trace v${v} ${tag} - REOPENED after ${cause === 'teacher_sendback' ? 'teacher send-back' : 'inspector FAIL'}: ${short(why, 600)}` });
+    const tr = await createTask(p, { step: 'trace', v, cause, text: `trace v${v} ${tag} - REOPENED after ${cause === 'teacher_sendback' ? 'teacher send-back' : cause === 'rule_regression' ? 'learned-rule regression sweep' : 'inspector FAIL'}: ${short(why, 600)}` });
     const bu = await createTask(p, { step: 'build', v, cause, needs: [tr], text: `build v${v} ${tag} in a Vercel Sandbox.` });
     let waitOn = bu;
     if (newInspect) {
@@ -96,7 +97,14 @@ async function reloop(p, { feedbackFile, cause, why, target, newInspect }) {
       p.board.tasks.inspect = waitOn;
     }
     const I = as('intake');
-    await act(p, { actor: 'intake', type: 'reopened', text: `Reopened ${target.step}: now waits for trace v${v} -> build v${v}${newInspect ? ' -> inspect v' + v : ''}`, task: target.id }, async () => {
+    if (target.fresh) { // finished chain (published): a new approve + publish wait for the re-inspection
+      const ap = await createTask(p, { step: 'approve', v, cause, needs: [waitOn], text: `approve v${v} ${tag}: teacher reviews the plate re-made for a learned rule. ${plateUrl(p.id)}` });
+      const pu = await createTask(p, { step: 'publish', v, cause, needs: [ap], text: `publish v${v} ${tag}: publish the approved plate to the library.` });
+      Object.assign(p.board.tasks, { approve: ap, publish: pu });
+      p.state = 'reopened'; await savePlate(p);
+      return;
+    }
+    await act(p, { actor: 'intake', type: cause === 'rule_regression' ? 'rule_regression' : 'reopened', text: `Reopened ${target.step}: now waits for trace v${v} -> build v${v}${newInspect ? ' -> inspect v' + v : ''}`, task: target.id }, async () => {
       await I.tasks.reopen(target.id);
       await I.tasks.needs(target.id, [waitOn]);
     });
@@ -339,7 +347,7 @@ async function handleRequest(req) {
     event(p, { actor: 'factory', type: 'rule_learned', text: `Learned rule ${rule.id || ''}: ${short(rule.rule || rule.text || note, 200)}`, data: rule });
     try {
       const rulesFile = [path.join(APP_DIR, 'factory', 'rules.json')].find((f) => fs.existsSync(f));
-      if (rulesFile) await putJson('relief/rules.json', readJson(rulesFile));
+      if (rulesFile) await putRules(readJson(rulesFile));
     } catch (e) { log('rules upload', e.message); }
   }
   const ver = latest(p); const dir = vdir(p.id, ver.v);
@@ -352,7 +360,14 @@ async function handleRequest(req) {
   if (gate.step === 'approve') await reloop(p, { feedbackFile: fbFile, cause: 'teacher_sendback', why: note, target: { step: 'approve', id: gate.id }, newInspect: true });
   else await reloop(p, { feedbackFile: fbFile, cause: 'teacher_sendback', why: note, target: { step: 'inspect', id: gate.id } });
   p.state = 'sent_back'; await savePlate(p);
+  // every new machine-checkable rule becomes code (rule-compiler droid) and is swept over the library, in the background
+  if (rule && !rule.duplicate) {
+    const job = compileAndSweep({ p, rule: { ...rule, by }, sentDir: dir, taskId: gate.id, scope: req.scope || undefined, reloop })
+      .catch((e) => log('rule compile/sweep failed', rule.id, e.stack?.split('\n').slice(0, 3).join(' ')));
+    background.add(job); job.finally(() => background.delete(job));
+  }
 }
+const background = new Set();
 
 let lastReqPoll = 0;
 const seenReq = new Set();
@@ -462,7 +477,7 @@ async function main() {
     if (Date.now() - t0 > timeoutMs) { log('timeout reached'); break; }
     if (!claimed) await new Promise((s) => setTimeout(s, inflight.size ? 2000 : 3000));
   }
-  await Promise.allSettled(inflight.values());
+  await Promise.allSettled([...inflight.values(), ...background]);
   await flushSaves();
   summary();
   await engine.stopSandbox();
