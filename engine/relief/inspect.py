@@ -497,6 +497,12 @@ def check_fidelity(ctx, original):
         org = Image.open(original).convert("L")
         g = np.asarray(org, dtype=np.float32)
         ink = g < min(128, g.mean() - 40)
+        # structural ink only: drop text, Braille, texture specks (components smaller than 4% of the image size)
+        lab_i, n_i = ndimage.label(ink, structure=np.ones((3, 3)))
+        if n_i:
+            big = [k for k, sl in enumerate(ndimage.find_objects(lab_i), start=1)
+                   if max(sl[0].stop - sl[0].start, sl[1].stop - sl[1].start) >= 0.04 * math.hypot(*g.shape)]
+            ink = np.isin(lab_i, big)
         design = np.isin(ctx.fm, [i for i, ff in feats.items() if ff["kind"] not in ("label", "leader")]) & \
             (ctx.h > 0.5)
         if ink.sum() > 50 and design.sum() > 50:
@@ -509,11 +515,45 @@ def check_fidelity(ctx, original):
             # plate edges mapped onto the original
             edge = design & ~ndimage.binary_erosion(design, iterations=1)
             er, ec = np.nonzero(edge)
-            mr = ((er - db[0]) * sr + ib[0]).astype(int).clip(0, g.shape[0] - 1)
-            mc = ((ec - db[2]) * sc + ib[2]).astype(int).clip(0, g.shape[1] - 1)
-            tolpx = 0.03 * math.hypot(*g.shape)
+            tolpx = 0.015 * math.hypot(*g.shape)
             dist_ink = ndimage.distance_transform_edt(~ink)
+            # register: bbox init, then coarse-to-fine search over scale/aspect/shift (chamfer to ink)
+            rng = np.random.default_rng(0)
+            sub = rng.choice(len(er), size=min(2500, len(er)), replace=False)
+            cr0, cc0 = (db[0] + db[1]) / 2, (db[2] + db[3]) / 2
+            ir0, ic0 = (ib[0] + ib[1]) / 2, (ib[2] + ib[3]) / 2
+
+            def project(prm, rows, cols):
+                s_, a_, ty, tx = prm
+                rr_ = ((rows - cr0) * sr * s_ * a_ + ir0 + ty).astype(int).clip(0, g.shape[0] - 1)
+                cc2 = ((cols - cc0) * sc * s_ / a_ + ic0 + tx).astype(int).clip(0, g.shape[1] - 1)
+                return rr_, cc2
+
+            def cost(prm):
+                rr_, cc2 = project(prm, er[sub], ec[sub])
+                return float(np.minimum(dist_ink[rr_, cc2], tolpx * 2).mean())
+            best = (cost((1, 1, 0, 0)), (1.0, 1.0, 0.0, 0.0))
+            span = (0.35, 0.1, 0.2 * g.shape[0], 0.2 * g.shape[1])
+            for _ in range(3):
+                c0 = best[1]
+                for s_ in np.linspace(c0[0] - span[0], c0[0] + span[0], 7):
+                    for a_ in np.linspace(c0[1] - span[1], c0[1] + span[1], 3):
+                        for ty in np.linspace(c0[2] - span[2], c0[2] + span[2], 7):
+                            for tx in np.linspace(c0[3] - span[3], c0[3] + span[3], 7):
+                                if s_ <= 0.2:
+                                    continue
+                                cst = cost((s_, a_, ty, tx))
+                                if cst < best[0]:
+                                    best = (cst, (s_, a_, ty, tx))
+                span = tuple(v / 3 for v in span)
+            mr, mc = project(best[1], er, ec)
             cover = float((dist_ink[mr, mc] <= tolpx).mean())
+            # reverse direction: how much of the original's ink outline the plate accounts for
+            pm = np.zeros(g.shape, bool)
+            pm[mr, mc] = True
+            dist_plate = ndimage.distance_transform_edt(~pm)
+            iedge = ink & ~ndimage.binary_erosion(ink, iterations=1)
+            back = float((dist_plate[iedge] <= tolpx).mean()) if iedge.any() else 0.0
             ov = np.stack([g, g, g], -1).astype(np.uint8)
             ov = (0.55 * ov + 0.45 * 255).astype(np.uint8)
             ov[mr, mc] = CYAN
@@ -522,10 +562,10 @@ def check_fidelity(ctx, original):
             od.text((8, 8), f"plate outline (cyan) on the original: {cover:.0%} within {tolpx:.0f}px of ink",
                     fill=(20, 20, 20), font=_font(max(12, g.shape[1] // 60)))
             oim.save(os.path.join(ctx.out, "overlay_fidelity.png"))
-            notes.append(f"plate outline vs original ink: {cover:.0%} of outline within 3% of the figure size")
-            if not kp and cover < 0.5:
+            notes.append(f"plate outline registered onto the original: {cover:.0%} of the plate lies on original ink, {back:.0%} of the original's ink outline is on the plate (±1.5% of image size; BLOCKED if <60% / <30%; text and labels in the original are expected to be missing)")
+            if not kp and (cover < 0.6 or back < 0.3):
                 status = "BLOCKED"
-                fb.append("traced outline does not follow the original (under 50% overlap); a person should look")
+                fb.append(f"traced outline does not follow the original ({cover:.0%} of plate on ink, {back:.0%} of original covered); a person should compare overlay_fidelity.png")
             img = "overlay_fidelity.png"
         else:
             notes.append("original has too little ink to compare")
