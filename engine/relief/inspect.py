@@ -1,4 +1,4 @@
-"""Six independent checks on a built plate.   python3 -m relief.inspect OUTDIR [--original original.png]
+"""Six independent checks on a built plate, plus learned rules (engine/rules/L<n>.py, compiled from teacher send-backs).   python3 -m relief.inspect OUTDIR [--original original.png]
 
 Reads only the build outputs (heightmap.npy, features.npy, plate.stl, braille.json, build.json).
 Braille read-back never uses the writer's dot positions: dots are found as blobs in the final heightmap.
@@ -658,6 +658,89 @@ def check_printable(ctx):
         ([] if ok else ["STL is not printable: " + measured])
 
 
+# ---------------------------------------------------------------- 7+ learned rules (compiled from teacher send-backs)
+RULES_DIR = os.environ.get("RELIEF_RULES_DIR") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "rules")
+
+
+class RulePlate:
+    """What a compiled rule sees: the build outputs of one plate (read-only)."""
+
+    def __init__(self, out):
+        self.outdir = out
+        with open(os.path.join(out, "build.json")) as f:
+            self.build = json.load(f)
+        with open(os.path.join(out, "braille.json")) as f:
+            self.braille = json.load(f)
+        self.W, self.H, self.res = self.build["W"], self.build["H"], self.build["res_mm"]
+        self.meta = self.build.get("meta", {})
+        self.features = self.build.get("features", [])
+        self.labels = self.braille.get("labels", [])
+        self.textures = [f.get("texture") for f in self.features if f.get("kind") == "area" and f.get("texture")]
+        fp = os.path.join(out, "figure.py")
+        self.figure_py = open(fp).read() if os.path.exists(fp) else ""
+        self._h = self._fm = None
+
+    @property
+    def heightmap(self):
+        if self._h is None:
+            self._h = np.load(os.path.join(self.outdir, "heightmap.npy"))
+        return self._h
+
+    @property
+    def features_map(self):
+        if self._fm is None:
+            self._fm = np.load(os.path.join(self.outdir, "features.npy"))
+        return self._fm
+
+
+def load_rule(path):
+    import importlib.util
+    name = "relief_rule_" + os.path.splitext(os.path.basename(path))[0]
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def run_rule(path, out, plate=None):
+    """One compiled rule on one plate -> evidence check dict (status PASS|FAIL|BLOCKED; N/A is a PASS)."""
+    rid = os.path.splitext(os.path.basename(path))[0]
+    try:
+        mod = load_rule(path)
+        note = getattr(mod, "NOTE", "")
+        res = mod.check(plate or RulePlate(out))
+        status, measured, detail = (list(res) + ["", ""])[:3]
+        status = str(status).upper().replace("/", "")
+        applicable = status != "NA"
+        if status == "NA":
+            status = "PASS"
+        if status not in ("PASS", "FAIL"):
+            status, detail = "BLOCKED", f"rule returned status {res[0]!r}"
+    except Exception as e:
+        note, status, measured, detail, applicable = "", "BLOCKED", f"rule crashed: {e!r}", traceback.format_exc(limit=2), True
+    return {"id": f"rule_{rid}", "name": f"learned rule {rid}", "group": "learned rules", "status": status,
+            "measured": str(measured), "detail": str(detail), "applicable": applicable,
+            "rule": f"teacher send-back {rid}: {note}", "image": "preview.png"}
+
+
+def check_learned_rules(out, rules_dir=None):
+    d = rules_dir or RULES_DIR
+    if not os.path.isdir(d):
+        return [], []
+    checks, fb = [], []
+    plate = None
+    for fn in sorted(os.listdir(d), key=lambda n: (len(n), n)):
+        if not (fn.startswith("L") and fn.endswith(".py")):
+            continue
+        if plate is None:
+            plate = RulePlate(out)
+        c = run_rule(os.path.join(d, fn), out, plate)
+        checks.append(c)
+        if c["status"] != "PASS":
+            fb.append(f"LEARNED RULE {fn[:-3]} ({c['rule']}): {c['status']} - {c['measured']}. {c['detail']}")
+    return checks, fb
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("outdir")
@@ -695,6 +778,8 @@ def main(argv=None):
                 c, f = {"id": "error", "name": "check crashed", "status": "BLOCKED", "measured": repr(e),
                         "rule": "", "image": ""}, [traceback.format_exc(limit=2)]
             checks.append(c), fb.extend(f)
+        c, f = check_learned_rules(a.outdir)
+        checks.extend(c), fb.extend(f)
         del steps
     except Exception as e:
         checks.append({"id": "error", "name": "inspect crashed", "status": "BLOCKED", "measured": repr(e), "rule": "",

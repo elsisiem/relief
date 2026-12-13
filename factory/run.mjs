@@ -4,6 +4,7 @@
 //   node factory/run.mjs tracer   <figure.png> <outdir> [--feedback evidence.json] [--prev figure.py] [--question "..."] [--v N]
 //   node factory/run.mjs triage   <figure.png> <outdir> [--question "..."]
 //   node factory/run.mjs evidence <plate_outdir> --original <original.png> [--question "..."]
+//   node factory/run.mjs rule-compiler <sent_plate_outdir> <workdir> --id L<n> --note "..." [--library dir1,dir2,...]
 //
 // Outputs: tracer -> outdir/figure.py ; triage -> outdir/triage.json ; evidence -> outdir/review.json
 // Every run logs droid session id, model, credits, tokens, timings to outdir/droid_<role>.json
@@ -27,7 +28,7 @@ const DROID_BIN = process.env.DROID_BIN || (fs.existsSync(path.join(os.homedir()
   ? path.join(os.homedir(), '.local/bin/droid') : 'droid');
 const ENV_FILE = process.env.RELIEF_ENV_FILE || path.join(os.homedir(), 'sleigh', '.env');
 const MODELS = [...new Set([process.env.RELIEF_MODEL, 'claude-opus-5-5', ''].filter((m) => m !== undefined))];
-const EFFORT = { tracer: 'medium', triage: 'low', evidence: 'low' };
+const EFFORT = { tracer: 'medium', triage: 'low', evidence: 'low', 'rule-compiler': 'medium' };
 const TRACER_NO_TOOLS = 'Execute,Script'; // the tracer only reads images/docs and writes figure.py; checks belong to the inspector
 const TIMEOUT_MS = Number(process.env.RELIEF_DROID_TIMEOUT_MS || 8 * 60 * 1000);
 
@@ -274,6 +275,104 @@ async function jsonRole(role, prompt, outdir, outName, t0, input, ok) {
   return { ...rec, result: parsed };
 }
 
+// ---------------------------------------------------------------- rule-compiler
+// Teacher note -> engine/rules/<id>.py (def check(plate) -> (status, measured, detail)) + a corrected figure.py.
+// Validation: the check must FAIL on the sent-back plate and PASS (applicable) on a plate that obeys the note
+// (the corrected figure built locally, or any library plate). One retry in the same session, else prose-only.
+const RULES_DIR = process.env.RELIEF_RULES_DIR || path.join(REPO, 'engine', 'rules');
+const REJECTED_DIR = path.join(REPO, 'factory', 'rules_rejected');
+
+function pyEngine(args, { timeout = 4 * 60 * 1000 } = {}) {
+  return spawnSync('python3', args, { cwd: path.join(REPO, 'engine'), encoding: 'utf8', timeout,
+    env: { ...process.env, PYTHONPATH: path.join(REPO, 'engine') } });
+}
+function ruleCheck(ruleFile, dirs) {
+  const r = pyEngine([path.join(REPO, 'factory', 'tools', 'rulecheck.py'), ruleFile, ...dirs]);
+  try { return JSON.parse(r.stdout.trim().split('\n').pop()); } catch { return dirs.map((d) => ({ dir: d, status: 'BLOCKED', measured: (r.stderr || '').slice(-300) })); }
+}
+
+function validateRule(ruleFile, sentDir, goodFig, library) {
+  const v = { sent: null, good: null, library: [], ok: false, why: '' };
+  if (!fs.existsSync(ruleFile)) { v.why = 'rule file was not written'; return v; }
+  const syn = pyEngine(['-c', 'import ast,sys; ast.parse(open(sys.argv[1]).read())', ruleFile]);
+  if (syn.status !== 0) { v.why = `syntax error: ${(syn.stderr || '').trim().split('\n').slice(-2).join(' ')}`; return v; }
+  let goodDir = null;
+  if (goodFig && fs.existsSync(goodFig)) {
+    goodDir = path.join(path.dirname(goodFig), 'build');
+    const b = pyEngine(['-m', 'relief.build', goodFig, goodDir]);
+    if (!fs.existsSync(path.join(goodDir, 'build.json'))) v.good = { status: 'MISSING', measured: `corrected figure did not build: ${(b.stderr || b.stdout || '').slice(-200)}` };
+  }
+  const dirs = [sentDir, ...(goodDir && !v.good ? [goodDir] : []), ...library.filter((d) => path.resolve(d) !== path.resolve(sentDir))];
+  const res = ruleCheck(ruleFile, dirs);
+  v.sent = res[0];
+  if (goodDir && !v.good) v.good = res[1];
+  v.library = res.slice(goodDir && res[1]?.dir === goodDir ? 2 : 1);
+  const passes = [v.good, ...v.library].filter((x) => x && x.status === 'PASS' && x.applicable);
+  const crashed = res.filter((x) => x.status === 'BLOCKED');
+  if (v.sent?.status !== 'FAIL') v.why = `the check must FAIL on the sent-back plate but returned ${v.sent?.status}${v.sent?.applicable === false ? ' (not applicable)' : ''}: ${v.sent?.measured}`;
+  else if (!passes.length) v.why = `the check never PASSes on a plate that obeys the note (corrected figure: ${v.good ? v.good.status + ' ' + v.good.measured : 'not written'})`;
+  else if (crashed.length) v.why = `the check crashed on ${crashed.length} plate(s): ${crashed[0].measured}`;
+  else v.ok = true;
+  v.passed_on = passes.map((x) => x.dir);
+  return v;
+}
+
+export async function runRuleCompiler(sentDir, workdir, { id, note, library = [] } = {}) {
+  sentDir = rel(sentDir); workdir = rel(workdir); fs.mkdirSync(workdir, { recursive: true }); fs.mkdirSync(RULES_DIR, { recursive: true });
+  const t0 = Date.now();
+  const out = path.join(RULES_DIR, `${id}.py`);
+  const goodFig = path.join(workdir, 'good', 'figure.py');
+  fs.rmSync(out, { force: true }); fs.rmSync(path.join(workdir, 'good'), { recursive: true, force: true });
+  fs.mkdirSync(path.dirname(goodFig), { recursive: true });
+  const files = ['build.json', 'braille.json', 'figure.py'].map((f) => path.join(sentDir, f)).filter((f) => fs.existsSync(f));
+  const prompt = `Compile this teacher send-back note into rule ${id}.\n- Teacher's note (verbatim): ${JSON.stringify(note)}\n` +
+    `- Sent-back plate build outputs (open them): ${files.join(', ')}\n` +
+    `- Write the check to exactly: ${out}  (RULE_ID = "${id}", NOTE = the note verbatim)\n` +
+    `- Write the corrected figure.py to exactly: ${goodFig}\n` +
+    `Or, if the note cannot be checked by machine, write nothing and reply NOT_CHECKABLE: <why>.`;
+  const sysFile = systemPromptFile('rule-compiler');
+  const results = []; let attempts = [], model = null, sessionId = null, val = null, status = 'invalid', reason = '';
+  try {
+    const c = await callDroid({ prompt, sysFile, effort: process.env.RELIEF_EFFORT_RULE_COMPILER || EFFORT['rule-compiler'], auto: 'low', cwd: REPO, removeTools: TRACER_NO_TOOLS });
+    attempts = c.attempts; model = c.model;
+    if (c.r?.result) { results.push(c.r.result); sessionId = c.r.result.session_id; }
+    const reply = String(c.r?.result?.result || '');
+    if (!c.r) reason = 'droid exec failed for every model';
+    else if (/NOT_CHECKABLE/.test(reply) && !fs.existsSync(out)) { status = 'not_checkable'; reason = (reply.match(/NOT_CHECKABLE:?\s*(.*)/) || [])[1]?.slice(0, 300) || 'not checkable by machine'; }
+    else {
+      if (fs.existsSync(out)) fs.writeFileSync(out, stripFences(fs.readFileSync(out, 'utf8')));
+      if (fs.existsSync(goodFig)) fs.writeFileSync(goodFig, stripFences(fs.readFileSync(goodFig, 'utf8')));
+      val = validateRule(out, sentDir, goodFig, library);
+      if (!val.ok && sessionId) {
+        log(`rule ${id} failed validation, retrying once:`, val.why);
+        const r2 = await execDroid({ prompt: `Validation failed: ${val.why}.\nResults: sent-back plate ${JSON.stringify(val.sent)}; corrected figure ${JSON.stringify(val.good)}; library ${JSON.stringify(val.library.slice(0, 6))}.\n` +
+          `Fix ${out} (and ${goodFig} if the corrected figure does not obey the note or does not build) so the check FAILs on the sent-back plate and PASSes on the corrected one. Or reply NOT_CHECKABLE: <why>.`,
+          sysFile, model: c.model === 'default' ? '' : c.model, effort: EFFORT['rule-compiler'], auto: 'low', cwd: REPO, sessionId, env: c.env, removeTools: TRACER_NO_TOOLS });
+        attempts.push(summ(r2, c.model, 'validation-retry'));
+        if (r2.result) results.push(r2.result);
+        const reply2 = String(r2.result?.result || '');
+        if (/NOT_CHECKABLE/.test(reply2)) { status = 'not_checkable'; reason = (reply2.match(/NOT_CHECKABLE:?\s*(.*)/) || [])[1]?.slice(0, 300) || 'not checkable'; }
+        else {
+          if (fs.existsSync(out)) fs.writeFileSync(out, stripFences(fs.readFileSync(out, 'utf8')));
+          val = validateRule(out, sentDir, goodFig, library);
+        }
+      }
+      if (status !== 'not_checkable') { status = val.ok ? 'compiled' : 'invalid'; reason = val.ok ? '' : val.why; }
+    }
+  } finally { fs.rmSync(sysFile, { force: true }); }
+  let code = null, rejected = null;
+  if (fs.existsSync(out)) code = fs.readFileSync(out, 'utf8');
+  if (status !== 'compiled' && fs.existsSync(out)) { // never run an unproven check: keep it for the record, outside engine/rules
+    fs.mkdirSync(REJECTED_DIR, { recursive: true }); rejected = path.join(REJECTED_DIR, `${id}.py`); fs.renameSync(out, rejected);
+  }
+  const rec = { role: 'rule-compiler', droid: '.factory/droids/rule-compiler.md', ok: status === 'compiled', status, id, note,
+    checkable: status !== 'not_checkable', validated: status === 'compiled', reason, code_path: status === 'compiled' ? out : rejected, code,
+    corrected_figure: fs.existsSync(goodFig) ? goodFig : null, validation: val, model, session_id: sessionId,
+    sessions: results.map((r) => r.session_id), usage: usageOf(results), wall_ms: Date.now() - t0, attempts, finished: new Date().toISOString() };
+  writeLog(workdir, 'rule-compiler', rec);
+  return rec;
+}
+
 // ---------------------------------------------------------------- CLI
 function flags(argv) {
   const pos = [], f = {};
@@ -290,9 +389,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (role === 'tracer' && pos.length >= 2) rec = await runTracer(pos[0], pos[1], { feedback: f.feedback, prev: f.prev, question: f.question, version: f.v && Number(f.v) });
   else if (role === 'triage' && pos.length >= 2) rec = await runTriage(pos[0], pos[1], { question: f.question });
   else if (role === 'evidence' && pos.length >= 1) rec = await runEvidenceCheck(pos[0], { original: f.original, question: f.question });
+  else if (role === 'rule-compiler' && pos.length >= 2 && f.id && f.note) rec = await runRuleCompiler(pos[0], pos[1], { id: f.id, note: f.note, library: (f.library || '').split(',').filter(Boolean) });
   else {
     console.error('usage: run.mjs tracer <figure.png> <outdir> [--feedback evidence.json] [--prev figure.py] [--question q] [--v N]\n' +
-      '       run.mjs triage <figure.png> <outdir> [--question q]\n       run.mjs evidence <plate_outdir> --original <png> [--question q]');
+      '       run.mjs triage <figure.png> <outdir> [--question q]\n       run.mjs evidence <plate_outdir> --original <png> [--question q]\n' +
+      '       run.mjs rule-compiler <sent_plate_outdir> <workdir> --id L<n> --note "..." [--library d1,d2]');
     process.exit(2);
   }
   const { attempts, ...brief } = rec;
