@@ -32,7 +32,7 @@ export function FactoryFloor({ plates, worksheets = [] }: { plates: Plate[]; wor
     return { wsId, ws, plates: [...ps].sort((a, b) => idx(a) - idx(b) || a.id.localeCompare(b.id)) };
   });
   return (
-    <div className="glass floor" role="list" aria-label="Plates moving through the factory">
+    <div className="glass floor" role="group" aria-label="Plates moving through the factory">
       <div className="floor-head" aria-hidden="true">
         <span>Figure</span>
         <div className="stations">{STAGES.map((s) => <span key={s}>{s}</span>)}</div>
@@ -41,9 +41,15 @@ export function FactoryFloor({ plates, worksheets = [] }: { plates: Plate[]; wor
       {ordered.map((g) => (
         <Fragment key={g.wsId}>
           {ordered.length > 1 || g.ws ? (
-            <div className="ws-head" role="presentation">
+            <div className="ws-head">
               <strong>{g.ws?.title ?? g.wsId ?? "Worksheet"}</strong>
               <span className="muted">{g.plates.length} figure{g.plates.length === 1 ? "" : "s"}{g.ws?.created ? ` · received ${new Date(g.ws.created).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" })}` : ""}</span>
+              {g.wsId && g.plates.some((p) => p.state === "approved" || p.state === "published") ? (
+                <a className="ws-pack" href={`/api/pack/worksheet/${encodeURIComponent(g.wsId)}`}>
+                  <span aria-hidden="true">↓</span> Classroom pack ({g.plates.filter((p) => p.state === "approved" || p.state === "published").length} approved)
+                  <span className="sr-only"> for {g.ws?.title ?? g.wsId}</span>
+                </a>
+              ) : null}
             </div>
           ) : null}
       {g.plates.map((p) => {
@@ -56,7 +62,7 @@ export function FactoryFloor({ plates, worksheets = [] }: { plates: Plate[]; wor
         const lastEv = p.events[p.events.length - 1];
         const busy = !["published", "described", "awaiting_approval", "approved"].includes(p.state);
         return (
-          <Link key={p.id} href={`/plate/${encodeURIComponent(p.id)}`} className="lane" role="listitem" aria-label={`${p.title}. ${describe(p)}`}>
+          <Link key={p.id} href={`/plate/${encodeURIComponent(p.id)}`} className="lane" aria-label={`${p.title}. ${describe(p)}`}>
             <div className="lane-id">
               <div className="thumb"><PlateThumb plate={p} /></div>
               <div style={{ minWidth: 0 }}>

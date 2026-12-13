@@ -8,11 +8,15 @@ import { Braille } from "@/components/Braille";
 import { ReliefArt } from "@/components/ReliefArt";
 import { needsEmboss } from "@/components/PlateThumb";
 import { SampleBanner } from "@/components/SampleBanner";
+import { Qr } from "@/components/Qr";
+import { headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const snap = await getSnapshot();
+  const hd = await headers();
+  const host = hd.get("x-forwarded-host") ?? hd.get("host") ?? "relief-tawny.vercel.app";
   const st = stats(snap);
   const feature =
     snap.plates.find((p) => p.state === "awaiting_approval" && latest(p)?.evidence?.verdict === "PASS") ??
@@ -25,6 +29,9 @@ export default async function Home() {
   const waiting = snap.plates.filter((p) => p.state === "awaiting_approval");
   const order = (s: string) => (s === "awaiting_approval" ? 0 : ["published", "described", "approved"].includes(s) ? 2 : 1);
   const floor = snap.plates.slice(0, 24);
+  const firstWs = [...snap.worksheets].sort((a, b) => +new Date(a.created) - +new Date(b.created))[0]?.id;
+  const samplePlates = snap.plates.filter((p) => /worksheet-1/.test(p.wsId ?? "") || p.wsId === firstWs);
+  const sampleThumbs = (samplePlates.length ? samplePlates : snap.plates).map((p) => p.original_url).filter((u): u is string => !!u).reverse();
   void order;
 
   return (
@@ -84,7 +91,7 @@ export default async function Home() {
           </div>
           <p className="muted" style={{ maxWidth: "46ch" }}>Each figure gets its own line of seven linked tasks. Photos that carry no structure are described in words, not embossed.</p>
         </div>
-        <div className="glass pad"><Intake sampleThumbs={snap.plates.map((p) => p.original_url).filter((u): u is string => !!u)} live={snap.source === "blob"} /></div>
+        <div className="glass pad"><Intake sampleThumbs={sampleThumbs} live={snap.source === "blob"} /></div>
       </section>
 
       <section className="wrap section" id="floor" aria-labelledby="floor-title" style={{ paddingTop: 0 }}>
@@ -99,6 +106,20 @@ export default async function Home() {
         <p className="muted" style={{ marginTop: 14, fontSize: "0.9rem" }}>
           Triage, tracer, transcriber, builder and inspector are separate agents that claim tasks by name. The inspector never sees the tracer’s reasoning, only its files.
         </p>
+      </section>
+
+      <section className="wrap section" aria-labelledby="gate-title" style={{ paddingTop: 0 }}>
+        <div className="glass pad gate-band">
+          <div className="stack" style={{ ["--gap" as string]: "10px" }}>
+            <p className="eyebrow">A person still decides</p>
+            <h2 id="gate-title">Be the teacher for a minute</h2>
+            <p className="muted" style={{ maxWidth: "56ch" }}>
+              Open a real plate that passed every check and approve it, or send it back with a note, from your phone and without signing in. The Board trace records what you did. It is a demo copy, so the real Board and the real rules stay clean.
+            </p>
+            <div className="row"><Link className="btn primary" href="/demo">Try the human gate</Link><Link className="btn" href="/rules">See what teachers taught it</Link></div>
+          </div>
+          <Link href="/demo" aria-label="Open the demo"><Qr value={`https://${host}/demo`} label="QR code for the try-it page" size={132} /></Link>
+        </div>
       </section>
 
       <section className="wrap section" aria-labelledby="checks-title" style={{ paddingTop: 0 }}>
