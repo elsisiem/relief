@@ -437,3 +437,6 @@ dialog.lightbox img { width: 100%; }
 .ws-pack { margin-left: auto; font-size: 0.82rem; font-weight: 600; text-decoration: none; padding: 6px 12px; border-radius: 999px; background: var(--glass-strong); box-shadow: var(--raised), 0 0 0 1px var(--line-2); min-height: 32px; display: inline-flex; align-items: center; gap: 6px; }
 .gate-band { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; }
 @media (max-width: 640px) { .gate-band { grid-template-columns: 1fr; } .gate-band > a:last-child { display: none; } }
+.rule-test { border-radius: 14px; }
+.rule-test .mono { font-size: 0.82rem; overflow-wrap: anywhere; }
+details > summary { list-style-position: inside; }

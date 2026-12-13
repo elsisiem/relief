@@ -199,6 +199,16 @@ export function normRules(raw: unknown, plates: Plate[]): Rule[] {
         t: (o.t ?? o.learned ?? o.created ?? o.at) as string | undefined,
         note: o.note && o.note !== text ? String(o.note) : undefined,
         by: (o.by ?? o.actor) as string | undefined,
+        id: typeof o.id === "string" ? o.id : undefined,
+        status: typeof o.status === "string" ? o.status : undefined,
+        checkable: typeof o.checkable === "boolean" ? o.checkable : null,
+        validated: o.validated === true,
+        reason: typeof o.reason === "string" && o.reason ? o.reason : undefined,
+        code_url: typeof o.code_url === "string" ? o.code_url : undefined,
+        compiled_at: typeof o.compiled_at === "string" ? o.compiled_at : undefined,
+        compiler: o.compiler && typeof o.compiler === "object" ? (o.compiler as Rule["compiler"]) : undefined,
+        validation: o.validation && typeof o.validation === "object" ? (o.validation as Rule["validation"]) : null,
+        sweep: o.sweep && typeof o.sweep === "object" ? (o.sweep as Rule["sweep"]) : null,
       };
     })
     .filter((r): r is Rule => r !== null);

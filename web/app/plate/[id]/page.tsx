@@ -49,6 +49,8 @@ export default async function PlatePage({ params, searchParams }: Props) {
   type Dec = { kind: "approved" | "sent_back"; by?: string; note?: string; v?: number; t?: string; rule?: string };
   const rawP = plate as unknown as { approved?: Omit<Dec, "kind">; sent_back?: (Omit<Dec, "kind" | "rule"> & { rule?: unknown })[] };
   const ruleId = (r: unknown) => (typeof r === "string" ? r : r && typeof r === "object" ? String((r as { id?: string }).id ?? "") : "") || undefined;
+  const regression = [...plate.events].reverse().find((e) => /rule_regression/i.test(e.type) && /FAILS|fails/.test(e.text));
+  const regressionLive = regression && plate.events.indexOf(regression) > plate.events.findLastIndex((e) => eventKind(e) === "approve" || (eventKind(e) === "evidence" && /PASS/.test(`${e.data?.verdict ?? ""}`)));
   const decisions: Dec[] = [
     ...(Array.isArray(rawP.sent_back) ? rawP.sent_back.map((d) => ({ ...d, kind: "sent_back" as const, rule: ruleId(d.rule) })) : []),
     ...(rawP.approved && typeof rawP.approved === "object" ? [{ ...rawP.approved, kind: "approved" as const, rule: undefined }] : []),
@@ -88,6 +90,13 @@ export default async function PlatePage({ params, searchParams }: Props) {
           {gateStep === "inspect" ? <p className="status err"><strong>The factory stopped and asked you.</strong> {extra.needs_human ? `${extra.needs_human.replace(/\.$/, "")}. ` : "Not every check passes after its redraws. "}Approving now is your override.</p> : null}
           {gateStep === "triage" && extra.ask ? <p className="status"><strong>Triage has a question for you:</strong> {extra.ask}</p> : null}
         </Decision>
+      ) : null}
+
+      {regression && regressionLive ? (
+        <div className="status err" role="note" style={{ marginBottom: 18 }}>
+          <strong>A rule a teacher taught later now fails on this plate.</strong>{" "}
+          {regression.text.replace(/[`*]/g, "").replace(/^Regression sweep:\s*/i, "").slice(0, 420)} <Link href="/rules">See the rule and its sweep</Link>
+        </div>
       ) : null}
 
       {decisions.length ? (

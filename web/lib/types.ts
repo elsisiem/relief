@@ -107,6 +107,21 @@ export interface Rule {
   t?: string;
   note?: string;
   by?: string;
+  /** the worker's rule id, e.g. "L1" */
+  id?: string;
+  /** rule-compiler result: the note turned into an executable check */
+  status?: string;
+  checkable?: boolean | null;
+  validated?: boolean;
+  reason?: string;
+  code_url?: string;
+  compiled_at?: string;
+  compiler?: { model?: string; ms?: number; credits?: number };
+  validation?: { sent_back?: { status?: string; measured?: string } | null; corrected?: { status?: string; measured?: string } | null; passed_on?: string[] } | null;
+  sweep?: {
+    checked?: number; passed?: number; not_applicable?: number; violated?: string[]; blocked?: string[]; pending?: boolean; dry?: boolean; at?: string; scope?: string;
+    results?: { plate: string; v?: number; state?: string; status?: string; applicable?: boolean; measured?: string }[];
+  } | null;
 }
 
 export interface Snapshot {

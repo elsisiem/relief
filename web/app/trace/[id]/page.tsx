@@ -133,14 +133,16 @@ export default async function TracePage({ params }: Props) {
                     </li>
                   );
                 }
+                const regression = /regression/i.test(e.type);
+                const kindLabel = k === "rule" && e.type !== "rule_learned" ? e.type.replace(/_/g, " ") : KIND[k] ?? e.type;
                 return (
-                  <li key={i} className={`k-${k}`}>
+                  <li key={i} className={regression ? "k-fail" : `k-${k}`}>
                     <span className="node" aria-hidden="true" />
                     <div className="tl-card glass">
                       <div className="tl-meta">
                         <time dateTime={e.t}>{fmtTime(e.t)}</time>
                         <RoleChip role={e.actor} />
-                        <span className="tl-kind">{KIND[k] ?? e.type}</span>
+                        <span className="tl-kind">{kindLabel}</span>
                         {verdict ? <StatusChip status={verdict} /> : null}
                         {task}
                       </div>
