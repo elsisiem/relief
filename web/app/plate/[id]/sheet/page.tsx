@@ -36,7 +36,7 @@ export default async function Sheet({ params }: Props) {
       </div>
       <article className="sheet paper">
         <header className="stack" style={{ ["--gap" as string]: "6px" }}>
-          <p className="eyebrow">RELIEF check sheet</p>
+          <p className="note-label">RELIEF check sheet</p>
           <h1 style={{ fontSize: "2rem" }}>{plate.title}</h1>
           <p>
             Tactile plate{v ? `, version ${v.v}` : ""}. {ok ? `Approved by a teacher${approved?.by ? ` (${approved.by})` : ""}${approved?.t ? ` on ${approved.t.slice(0, 10)}` : ""}.` : <strong>Not approved yet ({STATE_LABEL[plate.state] ?? plate.state}). Do not hand this plate to a student.</strong>}

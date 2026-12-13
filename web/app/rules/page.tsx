@@ -15,7 +15,6 @@ export default async function Rules() {
   return (
     <div className="wrap">
       <header className="plate-head">
-        <p className="eyebrow">Learned rules</p>
         <h1>What the teacher taught the factory</h1>
         <p className="lede">
           Every time a teacher sends a plate back, the note becomes a rule. It is appended to the <span className="mono">tactile-rules</span> skill
@@ -35,7 +34,7 @@ export default async function Rules() {
                   {r.status || r.sweep || r.code_url ? (
                     <div className="well pad stack rule-test" style={{ ["--gap" as string]: "10px" }}>
                       <div className="row">
-                        <span className="eyebrow">Regression test</span>
+                        <span className="note-label">Regression test</span>
                         {r.status === "compiled" && r.validated ? <StatusChip status="PASS">Compiled into a check</StatusChip>
                           : r.status === "not_checkable" || r.checkable === false ? <span className="chip">Not checkable by machine · prose only</span>
                           : r.status ? <StatusChip status="BLOCKED">Prose only · the check could not be proven</StatusChip> : null}
@@ -95,7 +94,6 @@ export default async function Rules() {
       <section className="section" style={{ paddingTop: 0 }} aria-labelledby="core-title">
         <div className="section-head">
           <div className="stack" style={{ ["--gap" as string]: "6px" }}>
-            <p className="eyebrow">Where it starts</p>
             <h2 id="core-title">The eight core rules</h2>
           </div>
           <p className="muted" style={{ maxWidth: "48ch", fontSize: "0.9rem" }}>

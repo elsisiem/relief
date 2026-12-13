@@ -16,7 +16,6 @@ export default async function Districts() {
   return (
     <div className="wrap">
       <header className="plate-head">
-        <p className="eyebrow">For districts and vision programs</p>
         <h1>The figure arrives with the worksheet, not next week.</h1>
         <p className="lede">
           A blind student’s graphics are made by hand today: collage, swell paper, an embosser. Each figure takes a transcriber 30 minutes to 3 hours <Est />, so
@@ -27,7 +26,6 @@ export default async function Districts() {
       <section aria-labelledby="run-title" className="section" style={{ paddingTop: 8 }}>
         <div className="section-head">
           <div className="stack" style={{ ["--gap" as string]: "6px" }}>
-            <p className="eyebrow">Measured, not estimated</p>
             <h2 id="run-title">What the factory has actually run</h2>
           </div>
           <p className="muted" style={{ maxWidth: "44ch", fontSize: "0.9rem" }}>Counted live from the plates on the <Link href="/">factory floor</Link>. Every number links back to a plate and its Board trace.</p>
@@ -48,8 +46,8 @@ export default async function Districts() {
       <section aria-labelledby="price-title" className="section" style={{ paddingTop: 0 }}>
         <div className="section-head">
           <div className="stack" style={{ ["--gap" as string]: "6px" }}>
-            <p className="eyebrow">Proposed pricing <Est /></p>
-            <h2 id="price-title">Free for a teacher. A plan for a district.</h2>
+            <h2 id="price-title">Proposed pricing: free for a teacher, a plan for a district</h2>
+            <p><Est /></p>
           </div>
           <p className="muted" style={{ maxWidth: "44ch", fontSize: "0.9rem" }}>These prices are a proposal, not an offer you can buy today. They are here so the arithmetic can be checked.</p>
         </div>

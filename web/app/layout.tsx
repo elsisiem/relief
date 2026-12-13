@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Atkinson_Hyperlegible_Mono } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { Braille } from "@/components/Braille";
 
-const display = Fraunces({ subsets: ["latin"], variable: "--f-display", style: ["normal", "italic"], display: "swap" });
-const ui = Geist({ subsets: ["latin"], variable: "--f-ui", display: "swap" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--f-mono", display: "swap" });
+// Atkinson Hyperlegible was drawn by the Braille Institute for low-vision readers; it sets every word on this site.
+const ui = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--f-ui", display: "swap" });
+const mono = Atkinson_Hyperlegible_Mono({ subsets: ["latin"], variable: "--f-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "RELIEF · tactile graphics, checked before they are touched", template: "%s · RELIEF" },
@@ -24,9 +24,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${ui.variable} ${mono.variable}`}>
+    <html lang="en" className={`${ui.variable} ${mono.variable}`}>
       <body>
         <a className="skip" href="#main">Skip to content</a>
+        <div className="backdrop" aria-hidden="true" />
         {/* One raking light, top-left: turns a black-on-white plate image into raised relief. */}
         <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
           <defs>

@@ -26,7 +26,6 @@ export default async function Library() {
   return (
     <div className="wrap">
       <header className="plate-head">
-        <p className="eyebrow">Library</p>
         <h1>Plates a teacher has approved</h1>
         <p className="lede">Every plate here passed its checks and was approved by a person. Open one for the swell-paper PDF, the STL and the evidence, or take the whole classroom pack. Published plates are free to reuse (CC BY 4.0): a figure made once never has to be made by hand again.</p>
         {snap.source === "fixture" ? <div style={{ justifySelf: "start" }}><SampleBanner /></div> : null}

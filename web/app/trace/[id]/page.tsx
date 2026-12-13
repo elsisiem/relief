@@ -64,8 +64,8 @@ export default async function TracePage({ params }: Props) {
           <Link href="/library">Library</Link><span aria-hidden="true">/</span>
           <Link href={`/plate/${pid}`}>{plate.title}</Link><span aria-hidden="true">/</span><span>Board trace</span>
         </nav>
-        <p className="eyebrow">Board trace · public, no sign-in</p>
         <h1>{plate.title}</h1>
+        <p className="muted">The Board trace for this plate. Public, no sign-in.</p>
         <div className="row">
           <StateChip plate={plate} />
           {v?.evidence ? <StatusChip status={v.evidence.verdict}>v{v.v} {v.evidence.verdict}</StatusChip> : null}
@@ -150,7 +150,7 @@ export default async function TracePage({ params }: Props) {
                       {k === "handoff" && str(e.data?.to) ? <p className="row muted" style={{ fontSize: "0.86rem" }}><RoleChip role={e.actor} /> <span aria-hidden="true">→</span><span className="sr-only">hands off to</span> <RoleChip role={String(e.data!.to)} /></p> : null}
                       {(k === "reopen" || k === "fail") && overlays.length ? (
                         <div className="stack" style={{ ["--gap" as string]: "6px" }}>
-                          <p className="eyebrow" style={{ color: "var(--fail)" }}>Failing overlays attached to the task</p>
+                          <p className="note-label" style={{ color: "var(--fail)" }}>Failing overlays attached to the task</p>
                           <div className="overlays">
                             {overlays.map((o) => (
                               <a key={o} href={o} target="_blank" rel="noreferrer">

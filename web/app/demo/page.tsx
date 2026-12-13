@@ -25,7 +25,6 @@ export default async function Demo() {
     <div className="wrap">
       <AutoRefresh every={5000} />
       <header className="plate-head">
-        <p className="eyebrow">Try the human gate · no sign-in</p>
         <h1>You are the teacher.</h1>
         <p className="lede">
           The factory can draw, build and measure a plate, but it cannot decide that a plate is good enough for a student. A person does. Here is a real
@@ -65,12 +64,12 @@ export default async function Demo() {
           )}
         </div>
         <div className="glass pad stack" style={{ justifyItems: "start" }}>
-          <p className="eyebrow">On your phone</p>
+          <p className="note-label">Open this page on your phone</p>
           <Qr value={url} label={`QR code for ${url}`} />
           <p className="mono" style={{ overflowWrap: "anywhere" }}>{url}</p>
           <p className="muted" style={{ fontSize: "0.92rem" }}>A teacher reviews plates between classes, so the gate is built for a phone: the Approve and Send back buttons stay docked at the bottom of the screen.</p>
           <hr className="rule" style={{ width: "100%" }} />
-          <p className="eyebrow">Demo rules learned from visitors</p>
+          <p className="note-label">Demo rules learned from visitors</p>
           {snap.demoRules.length ? (
             <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 6 }}>
               {snap.demoRules.map((r) => <li key={r.n}>{r.text}</li>)}

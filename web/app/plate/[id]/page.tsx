@@ -125,7 +125,6 @@ export default async function PlatePage({ params, searchParams }: Props) {
             ) : null}</div>
           </div>
           <div className="glass pad stack">
-            <p className="eyebrow">Triage decision</p>
             <h2>Described in words, not embossed</h2>
             <p className="lede">{plate.description ?? "Triage decided this figure carries no structure worth feeling."}</p>
             {triage?.reason ? <p><span className="chip info">Triage: {triage.decision ?? "DESCRIBE"}</span> <span className="muted">{triage.reason}</span></p> : null}
@@ -151,8 +150,8 @@ export default async function PlatePage({ params, searchParams }: Props) {
             />
           ) : (
             <div className="glass pad stack" style={{ alignContent: "center", minHeight: 280 }}>
-              <p className="eyebrow">{STATE_LABEL[plate.state] ?? plate.state}</p>
               <h2>The plate is being made</h2>
+              <p><span className="chip info">{STATE_LABEL[plate.state] ?? plate.state}</span></p>
               <p className="muted">The tracer is writing <span className="mono">figure.py</span> for this figure. This page updates by itself when the first version is built.</p>
               <Link className="btn sm" href={`/trace/${pid}`} style={{ justifySelf: "start" }}>Watch the Board trace</Link>
             </div>
@@ -202,7 +201,7 @@ export default async function PlatePage({ params, searchParams }: Props) {
               <EvidenceTable evidence={ev} version={cur.v} />
               {ev.feedback_for_tracer && ev.verdict !== "PASS" ? (
                 <div className="pad" style={{ boxShadow: "0 -1px 0 var(--line-2)" }}>
-                  <p className="eyebrow" style={{ marginBottom: 6 }}>Sent to the tracer when the task was reopened</p>
+                  <p className="note-label" style={{ marginBottom: 6 }}>Sent to the tracer when the task was reopened</p>
                   <p className="feedback">{ev.feedback_for_tracer.replace(/ \| /g, "\n\n")}</p>
                 </div>
               ) : null}

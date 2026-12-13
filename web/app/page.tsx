@@ -5,6 +5,7 @@ import { FactoryFloor } from "@/components/FactoryFloor";
 import { Intake } from "@/components/Intake";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { Braille } from "@/components/Braille";
+import { TouchHeadline } from "@/components/TouchHeadline";
 import { ReliefArt } from "@/components/ReliefArt";
 import { needsEmboss } from "@/components/PlateThumb";
 import { SampleBanner } from "@/components/SampleBanner";
@@ -39,14 +40,13 @@ export default async function Home() {
       <AutoRefresh every={4000} />
       <section className="wrap hero" aria-labelledby="hero-title">
         <div className="stack" style={{ ["--gap" as string]: "22px" }}>
-          <p className="eyebrow">Tactile graphics factory for blind students</p>
-          <h1 id="hero-title">
-            Tomorrow’s worksheet, ready to <em>touch</em> tonight.
-          </h1>
+          <TouchHeadline id="hero-title" text="By hand, one tactile graph takes a teacher about 1.5 hours." />
           <p className="lede">
-            Drop a worksheet. Agents redraw every figure as a swell-paper page and a 3D-printable plate with Braille. Independent checks read the
-            Braille back off the mesh and test each plate at fingertip resolution. You approve it, or send it back with a note.
+            Her blind student needs it in class tomorrow, along with everyone else. RELIEF takes the worksheet, redraws each figure as a swell-paper
+            page and a 3D-printable plate with Braille labels, then measures the finished plate: it reads the Braille back off the mesh and checks
+            what a fingertip can tell apart. Nothing reaches the student until a teacher approves it.
           </p>
+          <p className="fineprint">1.5 hours is our working estimate. Hand-made figures run from about 30 minutes to 3 hours each.</p>
           <div className="row" style={{ ["--gap" as string]: "12px" }}>
             <a className="btn primary" href="#intake">Drop a worksheet</a>
             {feature ? <Link className="btn" href={`/plate/${encodeURIComponent(feature.id)}`}>{fv?.evidence?.verdict === "PASS" ? "Open a checked plate" : "Open the latest plate"}</Link> : null}
@@ -85,10 +85,7 @@ export default async function Home() {
 
       <section className="wrap section" id="intake" aria-labelledby="intake-title">
         <div className="section-head">
-          <div className="stack" style={{ ["--gap" as string]: "6px" }}>
-            <p className="eyebrow">Step 1</p>
-            <h2 id="intake-title">Hand over a worksheet</h2>
-          </div>
+          <h2 id="intake-title">Hand over a worksheet</h2>
           <p className="muted" style={{ maxWidth: "46ch" }}>Each figure gets its own line of seven linked tasks. Photos that carry no structure are described in words, not embossed.</p>
         </div>
         <div className="glass pad"><Intake sampleThumbs={sampleThumbs} live={snap.source === "blob"} /></div>
@@ -96,10 +93,7 @@ export default async function Home() {
 
       <section className="wrap section" id="floor" aria-labelledby="floor-title" style={{ paddingTop: 0 }}>
         <div className="section-head">
-          <div className="stack" style={{ ["--gap" as string]: "6px" }}>
-            <p className="eyebrow">Factory floor</p>
-            <h2 id="floor-title">{waiting.length ? `${waiting.length} plate${waiting.length > 1 ? "s" : ""} waiting for you` : "Every figure, where it is right now"}</h2>
-          </div>
+          <h2 id="floor-title">{waiting.length ? `${waiting.length} plate${waiting.length > 1 ? "s are" : " is"} waiting for a teacher` : "Where every figure is right now"}</h2>
           <span className="live" aria-hidden="true">{snap.source === "blob" ? "Live from the Board" : "Sample data"} · {st.inFlight} in progress · {st.published} published · {st.described} described</span>
         </div>
         <FactoryFloor plates={floor} worksheets={snap.worksheets} />
@@ -111,10 +105,9 @@ export default async function Home() {
       <section className="wrap section" aria-labelledby="gate-title" style={{ paddingTop: 0 }}>
         <div className="glass pad gate-band">
           <div className="stack" style={{ ["--gap" as string]: "10px" }}>
-            <p className="eyebrow">A person still decides</p>
-            <h2 id="gate-title">Be the teacher for a minute</h2>
+            <h2 id="gate-title">Approve a real plate from your phone</h2>
             <p className="muted" style={{ maxWidth: "56ch" }}>
-              Open a real plate that passed every check and approve it, or send it back with a note, from your phone and without signing in. The Board trace records what you did. It is a demo copy, so the real Board and the real rules stay clean.
+              Open a plate that passed every check and approve it, or send it back with a note. No sign-in. The Board trace records what you did. It is a demo copy, so the real Board and the real rules stay clean.
             </p>
             <div className="row"><Link className="btn primary" href="/demo">Try the human gate</Link><Link className="btn" href="/rules">See what teachers taught it</Link></div>
           </div>
@@ -124,10 +117,7 @@ export default async function Home() {
 
       <section className="wrap section" aria-labelledby="checks-title" style={{ paddingTop: 0 }}>
         <div className="section-head">
-          <div className="stack" style={{ ["--gap" as string]: "6px" }}>
-            <p className="eyebrow">Before a plate reaches you</p>
-            <h2 id="checks-title">Six measurements, taken on the final mesh</h2>
-          </div>
+          <h2 id="checks-title">Six measurements, taken on the finished mesh</h2>
           <p className="muted" style={{ maxWidth: "46ch" }}>The droid that draws a plate never grades it. A separate inspector and plain code measure the built file; any failure reopens the task by itself.</p>
         </div>
         <ol className="checks">
