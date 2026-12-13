@@ -1,0 +1,98 @@
+[
+  {
+    "id": "L1",
+    "text": "Give each bar a different texture (dots, lines, grid) so students can tell neighbouring bars apart by touch.",
+    "note": "Give each bar a different texture (dots, lines, grid) so students can tell neighbouring bars apart by touch.",
+    "plates": [
+      "fig2-bar-chart-foesp"
+    ],
+    "by": "TVI",
+    "learned": "2026-12-13T22:59:12.942Z",
+    "seen": 1,
+    "plate": "fig2-bar-chart-foesp",
+    "checkable": true,
+    "validated": true,
+    "status": "compiled",
+    "reason": "",
+    "code_url": "https://50bawukqdsjy6onp.public.blob.vercel-storage.com/relief/rules/L1.py",
+    "compiled_at": "2026-12-13T23:31:58.687Z",
+    "compiler": {
+      "session": "cbf0e371-4f7f-4d30-9389-5c6e303d3bb5",
+      "model": "claude-opus-5-5",
+      "ms": 82401,
+      "credits": 109797
+    },
+    "validation": {
+      "sent_back": {
+        "status": "FAIL",
+        "measured": "5 bars, only 1 different texture(s): bars dog/cat/fish/bird/rabbit share texture solid"
+      },
+      "corrected": {
+        "status": "PASS",
+        "measured": "5 bars, 5 different textures (dog=dots, cat=lines, fish=grid, bird=solid, rabbit=outline)"
+      },
+      "passed_on": [
+        "rules/L1/good/build",
+        "fig2-bar-chart-foesp/v3"
+      ]
+    },
+    "sweep": {
+      "checked": 5,
+      "passed": 5,
+      "not_applicable": 4,
+      "violated": [],
+      "blocked": [],
+      "results": [
+        {
+          "plate": "fig1-island-map-gemd6",
+          "v": 1,
+          "state": "awaiting_approval",
+          "status": "PASS",
+          "applicable": false,
+          "measured": "0 bar area(s) on this plate",
+          "outputs": "cached"
+        },
+        {
+          "plate": "fig1-parabola-foesp",
+          "v": 1,
+          "state": "published",
+          "status": "PASS",
+          "applicable": false,
+          "measured": "0 bar area(s) on this plate",
+          "outputs": "cached"
+        },
+        {
+          "plate": "fig2-bar-chart-foesp",
+          "v": 3,
+          "state": "awaiting_approval",
+          "status": "PASS",
+          "applicable": true,
+          "measured": "5 bars, 5 different textures (dog=dots, cat=lines, fish=grid, bird=solid, rabbit=outline)",
+          "outputs": "cached"
+        },
+        {
+          "plate": "fig2-line-chart-gemd6",
+          "v": 2,
+          "state": "awaiting_approval",
+          "status": "PASS",
+          "applicable": false,
+          "measured": "0 bar area(s) on this plate",
+          "outputs": "cached"
+        },
+        {
+          "plate": "fig3-animal-cell-foesp",
+          "v": 2,
+          "state": "awaiting_approval",
+          "status": "PASS",
+          "applicable": false,
+          "measured": "0 bar area(s) on this plate",
+          "outputs": "cached"
+        }
+      ],
+      "scope": "library",
+      "dry": true,
+      "at": "2026-12-13T23:32:00.588Z",
+      "ms": 1007
+    }
+  }
+]

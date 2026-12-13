@@ -44,3 +44,4 @@ where a rule changed what you drew.
 ## Learned rules (from teacher send-backs; newest last)
 
 <!-- factory/learn.mjs appends below this line. Do not edit by hand. -->
+- **L1** Give each bar a different texture (dots, lines, grid) so students can tell neighbouring bars apart by touch. _(learned 2026-12-13 from plate fig2-bar-chart-foesp, by TVI; teacher's words: "Give each bar a different texture (dots, lines, grid) so students can tell neighbouring bars apart by touch.")_
