@@ -11,6 +11,7 @@ import { needsEmboss } from "@/components/PlateThumb";
 import { SampleBanner } from "@/components/SampleBanner";
 import { Md } from "@/components/Md";
 import { FactoryFiles } from "@/components/FactoryFiles";
+import { BoardChallenge } from "@/components/Challenges";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ id: string }> };
@@ -77,6 +78,8 @@ export default async function TracePage({ params }: Props) {
         </div>
         {plate.source === "fixture" ? <div style={{ justifySelf: "start" }}><SampleBanner /></div> : null}
       </header>
+
+      <BoardChallenge plate={plate} />
 
       <section className="glass summary" aria-label="Trace summary">
         <div><b className="num">{fmtDuration(s.ms)}</b><span>{s.approved ? "from intake to approval" : "since intake, so far"}</span></div>

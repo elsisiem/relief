@@ -14,6 +14,7 @@ import { teacherKeyOk } from "@/lib/teacher";
 import { SampleBanner } from "@/components/SampleBanner";
 import { packable } from "@/lib/pack";
 import { ResetDemo } from "@/components/ResetDemo";
+import { FactoryChallenge } from "@/components/Challenges";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ v?: string; view?: string; key?: string }> };
@@ -193,6 +194,8 @@ export default async function PlatePage({ params, searchParams }: Props) {
           </nav>
         </section>
       ) : null}
+
+      <FactoryChallenge plate={plate} cur={cur} pid={pid} />
 
       {cur ? (
         <section className="section" aria-labelledby="ev-title" style={{ paddingBottom: 0 }}>

@@ -103,6 +103,22 @@ export default async function Home() {
         </p>
       </section>
 
+      <section className="wrap section" aria-labelledby="chal-title" style={{ paddingTop: 0 }}>
+        <h2 id="chal-title" style={{ marginBottom: 14 }}>Two challenge entries</h2>
+        <div className="chal-home">
+          <Link className="glass pad chal-card" href="/trace/fig3-animal-cell-foesp">
+            <span className="note-label">Best use of Vercel Board</span>
+            <b>One Board task chain for the animal cell, from intake through claims, a FAIL and reopen, to the checked result and the teacher hold.</b>
+            <span className="muted">Open the trace <span aria-hidden="true">→</span></span>
+          </Link>
+          <Link className="glass pad chal-card" href="/plate/fig3-animal-cell-foesp">
+            <span className="note-label">Best use of Factory Primitives</span>
+            <b>The tracer droid writes figure.py; a Sandbox inspector, a second droid and a teacher each check it before it ships.</b>
+            <span className="muted">Open the plate <span aria-hidden="true">→</span></span>
+          </Link>
+        </div>
+      </section>
+
       <section className="wrap section" aria-labelledby="gate-title" style={{ paddingTop: 0 }}>
         <div className="glass pad gate-band">
           <div className="stack" style={{ ["--gap" as string]: "10px" }}>
