@@ -10,14 +10,14 @@ import { cellDots, toBraille } from "@/lib/braille";
  */
 export function TouchHeadline({ id, text }: { id: string; text: string }) {
   const h = useRef<HTMLHeadingElement>(null);
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(true);
   const [live, setLive] = useState(false);
   const words = text.split(" ");
 
   useEffect(() => {
     const el = h.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setAll(true); return; }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setLive(true);
     const hero = (el.closest("section") as HTMLElement | null) ?? el;
     const ws = Array.from(el.querySelectorAll<HTMLElement>(".tv-word"));
@@ -45,7 +45,7 @@ export function TouchHeadline({ id, text }: { id: string; text: string }) {
         if (px > b.left - 12 && px < b.right + 12 && py > b.top - 14 && py < b.bottom + 10) w.classList.add("read");
         if (w.classList.contains("read")) read++;
       }
-      if (read === ws.length && !done) { done = true; setAll(true); }
+      if (read === ws.length && !done) { done = true; }
     };
     const at = (x: number, y: number) => { px = x; py = y; if (!raf) raf = requestAnimationFrame(apply); };
     const stopSweep = () => { touched = true; if (sweep) cancelAnimationFrame(sweep); sweep = 0; };
@@ -121,10 +121,10 @@ export function TouchHeadline({ id, text }: { id: string; text: string }) {
       <div className="tv-help">
         <p>
           {live
-            ? "This headline is set in uncontracted Braille. Run a finger or the cursor along the dots and the print comes up."
+            ? "Each word carries its uncontracted Braille above it. Run a finger or the cursor along the dots to raise them."
             : "This headline is set in uncontracted Braille with its print underneath, the way a twin-vision book is."}
         </p>
-        {live ? <button type="button" className="btn sm" onClick={toggle}>{all ? "Feel it again" : "Show the print"}</button> : null}
+        {live ? <button type="button" className="btn sm" onClick={toggle}>{all ? "Braille only" : "Show the print"}</button> : null}
       </div>
     </div>
   );

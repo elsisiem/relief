@@ -28,6 +28,8 @@ export default async function Home() {
   const proven = (fv?.labels ?? []).filter((l) => l.match === true || (l.match == null && l.readback != null && l.readback === (l.onPlate ?? l.text)));
   const label = proven.find((l) => l.text.length >= 3 && l.text.length <= 10) ?? proven[0];
   const waiting = snap.plates.filter((p) => p.state === "awaiting_approval");
+  const wBlocked = waiting.filter((p) => !p.versions.some((x) => x.evidence?.verdict === "PASS")).length;
+  const wPass = waiting.length - wBlocked;
   const order = (s: string) => (s === "awaiting_approval" ? 0 : ["published", "described", "approved"].includes(s) ? 2 : 1);
   const floor = snap.plates.slice(0, 24);
   const firstWs = [...snap.worksheets].sort((a, b) => +new Date(a.created) - +new Date(b.created))[0]?.id;
@@ -92,7 +94,7 @@ export default async function Home() {
 
       <section className="wrap section" id="floor" aria-labelledby="floor-title" style={{ paddingTop: 0 }}>
         <div className="section-head">
-          <h2 id="floor-title">{waiting.length ? `${waiting.length} plate${waiting.length > 1 ? "s are" : " is"} waiting for a teacher` : "Where every figure is right now"}</h2>
+          <h2 id="floor-title">{waiting.length ? `${waiting.length} figure${waiting.length > 1 ? "s" : ""} waiting for a teacher (${wPass} passed${wBlocked ? `, ${wBlocked} blocked` : ""})` : "Where every figure is right now"}</h2>
           <span className="live" aria-hidden="true">{snap.source === "blob" ? "Live from the Board" : "Sample data"} · {st.inFlight} in progress · {st.published} published · {st.described} described</span>
         </div>
         <FactoryFloor plates={floor} worksheets={snap.worksheets} />

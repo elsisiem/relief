@@ -150,8 +150,11 @@ export function fmtTime(t?: string): string {
   if (!t) return "";
   const d = new Date(t);
   if (Number.isNaN(+d)) return "";
-  return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: "America/Los_Angeles" });
+  return `${d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: "America/Los_Angeles" })} PT`;
 }
+
+/** Credits as 2.1M / 845.2k / 312. */
+export const fmtCredits = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(n >= 100000 ? 0 : 1)}k` : String(n));
 
 /** True counts from the plates the factory has actually run (nothing estimated). */
 export function runStats(s: Snapshot) {

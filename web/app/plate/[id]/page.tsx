@@ -10,12 +10,13 @@ import { PlateViewer } from "@/components/PlateViewer";
 import { needsEmboss } from "@/components/PlateThumb";
 import { EvidenceTable } from "@/components/EvidenceTable";
 import { Decision } from "@/components/Decision";
+import { teacherKeyOk } from "@/lib/teacher";
 import { SampleBanner } from "@/components/SampleBanner";
 import { packable } from "@/lib/pack";
 import { ResetDemo } from "@/components/ResetDemo";
 
 export const dynamic = "force-dynamic";
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ v?: string; view?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ v?: string; view?: string; key?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { plate } = await getPlate((await params).id);
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PlatePage({ params, searchParams }: Props) {
   const { id } = await params;
-  const { v: vq, view } = await searchParams;
+  const { v: vq, view, key } = await searchParams;
   const { plate, snap } = await getPlate(id);
   if (!plate) notFound();
   const ws = snap.worksheets.find((w) => w.id === plate.wsId);
@@ -43,7 +44,10 @@ export default async function PlatePage({ params, searchParams }: Props) {
   const pid = encodeURIComponent(plate.id);
   const sample = plate.source === "fixture";
   const dl = (u?: string) => (u && !(sample && !u.endsWith(".py")) ? u : undefined);
-  const canDecide = plate.state === "awaiting_approval" && Boolean(isLatest);
+  const keyOk = teacherKeyOk(key);
+  const waiting = plate.state === "awaiting_approval" && Boolean(isLatest);
+  const locked = waiting && !plate.demo && !sample && !keyOk;
+  const canDecide = waiting && !locked;
   const extra = plate as unknown as { needs_human?: string; ask?: string; board?: { gate?: { step?: string } } };
   const gateStep = extra.board?.gate?.step;
   type Dec = { kind: "approved" | "sent_back"; by?: string; note?: string; v?: number; t?: string; rule?: string };
@@ -82,7 +86,7 @@ export default async function PlatePage({ params, searchParams }: Props) {
       </header>
 
       {cur ? (
-        <Decision plateId={plate.id} version={cur.v} canDecide={canDecide} verdict={ev?.verdict}>
+        <Decision plateId={plate.id} version={cur.v} canDecide={canDecide} verdict={ev?.verdict} teacherKey={keyOk ? key : undefined}>
           <div className="stack" style={{ ["--gap" as string]: "4px" }}>
             <h2 id="decide-title" style={{ fontSize: "1.35rem" }}>This plate is waiting for you</h2>
             <p className="muted clamp3">{ev?.summary ?? "Compare it with the original, check the evidence below, then decide."}</p>
@@ -90,6 +94,14 @@ export default async function PlatePage({ params, searchParams }: Props) {
           {gateStep === "inspect" ? <p className="status err"><strong>The factory stopped and asked you.</strong> {extra.needs_human ? `${extra.needs_human.replace(/\.$/, "")}. ` : "Not every check passes after its redraws. "}Approving now is your override.</p> : null}
           {gateStep === "triage" && extra.ask ? <p className="status"><strong>Triage has a question for you:</strong> {extra.ask}</p> : null}
         </Decision>
+      ) : null}
+
+      {locked ? (
+        <div className="glass pad stack" role="note" style={{ marginBottom: 18 }}>
+          <strong>This plate is waiting for its teacher.</strong>
+          <p className="muted">Teacher actions are locked on real plates. Try the gate yourself on the demo copy.</p>
+          <div><Link className="btn sm" href="/demo">Open the demo copy <span aria-hidden="true">→</span></Link></div>
+        </div>
       ) : null}
 
       {regression && regressionLive ? (
@@ -169,7 +181,7 @@ export default async function PlatePage({ params, searchParams }: Props) {
             {versions.map((x, i) => (
               <span key={x.v} style={{ display: "contents" }}>
                 {i > 0 ? <span className="ver-arrow" aria-hidden="true">→</span> : null}
-                <Link className="ver" href={`/plate/${pid}?v=${x.v}`} scroll={false} aria-current={cur?.v === x.v ? "true" : undefined} aria-label={`Version ${x.v}${x.evidence ? `, ${x.evidence.verdict}` : ", not inspected yet"}`}>
+                <Link className="ver" href={`/plate/${pid}?v=${x.v}${keyOk ? `&key=${encodeURIComponent(key!)}` : ""}`} scroll={false} aria-current={cur?.v === x.v ? "true" : undefined} aria-label={`Version ${x.v}${x.evidence ? `, ${x.evidence.verdict}` : ", not inspected yet"}`}>
                   <span className="row" style={{ justifyContent: "space-between" }}>
                     <strong style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", fontWeight: 500 }}>v{x.v}</strong>
                     {x.evidence ? <StatusChip status={x.evidence.verdict} /> : <span className="chip info">Inspecting</span>}

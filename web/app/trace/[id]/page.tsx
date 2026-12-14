@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getPlate } from "@/lib/data";
-import { eventKind, fmtDuration, fmtTime, latest, roleLabel, traceSummary } from "@/lib/derive";
+import { eventKind, fmtCredits, fmtDuration, fmtTime, latest, roleLabel, traceSummary } from "@/lib/derive";
 import type { PlateEvent, Status } from "@/lib/types";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { RoleChip, StateChip, StatusChip } from "@/components/Chips";
@@ -10,6 +10,7 @@ import { ReliefArt } from "@/components/ReliefArt";
 import { needsEmboss } from "@/components/PlateThumb";
 import { SampleBanner } from "@/components/SampleBanner";
 import { Md } from "@/components/Md";
+import { FactoryFiles } from "@/components/FactoryFiles";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ id: string }> };
@@ -26,7 +27,7 @@ const KIND: Record<string, string> = {
 };
 const SLIM = new Set(["created", "claim", "note", "done"]);
 const shortTask = (id: string) => id.replace(/^msg_/, "").replace(/-.*$/, "").slice(0, 10);
-const kfmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 100000 ? 0 : 1)}k` : String(n));
+const kfmt = fmtCredits;
 const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 const verdictIn = (e: PlateEvent): Status | undefined => {
   const d = str(e.data?.verdict) ?? /\b(PASS|FAIL|BLOCKED)\b/.exec(e.text)?.[1];
@@ -198,6 +199,7 @@ export default async function TracePage({ params }: Props) {
           ) : null}
         </div>
       </section>
+      <FactoryFiles />
     </div>
   );
 }

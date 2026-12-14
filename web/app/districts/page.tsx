@@ -1,18 +1,18 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getSnapshot } from "@/lib/data";
-import { HOURS_BY_HAND, fmtDuration, runStats } from "@/lib/derive";
+import { HOURS_BY_HAND, fmtCredits, fmtDuration, runStats } from "@/lib/derive";
 import { SampleBanner } from "@/components/SampleBanner";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "For districts" };
 
-const Est = () => <span className="est">estimate</span>;
+const Est = () => <span className="muted" style={{ fontWeight: 500, whiteSpace: "nowrap" }}>(estimate)</span>;
 
 export default async function Districts() {
   const snap = await getSnapshot();
   const r = runStats(snap);
-  const kfmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 100000 ? 0 : 1)}k` : String(n));
+  const kfmt = fmtCredits;
   return (
     <div className="wrap">
       <header className="plate-head">
@@ -47,7 +47,7 @@ export default async function Districts() {
         <div className="section-head">
           <div className="stack" style={{ ["--gap" as string]: "6px" }}>
             <h2 id="price-title">Proposed pricing: free for a teacher, a plan for a district</h2>
-            <p><Est /></p>
+            <p className="muted">Every number in this section is an estimate.</p>
           </div>
           <p className="muted" style={{ maxWidth: "44ch", fontSize: "0.9rem" }}>These prices are a proposal, not an offer you can buy today. They are here so the arithmetic can be checked.</p>
         </div>
@@ -83,7 +83,7 @@ export default async function Districts() {
             </ul>
             <p className="muted" style={{ fontSize: "0.9rem" }}>
               IDEA requires that students who are blind receive accessible instructional materials in a timely manner (34 CFR §300.172). A figure that arrives a
-              week late is a compliance gap, not a nice-to-have.
+              week late misses that requirement.
             </p>
           </div>
         </div>

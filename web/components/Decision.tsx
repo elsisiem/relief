@@ -3,9 +3,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-type Result = { kind: "approved"; message: string } | { kind: "sent"; message: string; rule?: { n: number; text: string; id?: string } } | null;
+type Result = { kind: "approved"; message: string; demo?: boolean } | { kind: "sent"; message: string; rule?: { n: number; text: string; id?: string } } | null;
 
-export function Decision({ plateId, version, canDecide, verdict, children }: { plateId: string; version: number; canDecide: boolean; verdict?: string | null; children?: React.ReactNode }) {
+export function Decision({ plateId, version, canDecide, verdict, teacherKey, children }: { plateId: string; version: number; canDecide: boolean; verdict?: string | null; teacherKey?: string; children?: React.ReactNode }) {
   const [mode, setMode] = useState<"idle" | "note">("idle");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -16,10 +16,10 @@ export function Decision({ plateId, version, canDecide, verdict, children }: { p
   async function post(path: string, body: Record<string, unknown>) {
     setBusy(true); setErr(null);
     try {
-      const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string; message?: string; rule?: { n: number; text: string; id?: string } };
+      const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(teacherKey ? { ...body, key: teacherKey } : body) });
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; demo?: boolean; error?: string; message?: string; rule?: { n: number; text: string; id?: string } };
       if (!r.ok || !j.ok) throw new Error(j.error ?? `Could not reach the Board (${r.status}). Nothing was changed; try again.`);
-      setResult(path.includes("approve") ? { kind: "approved", message: j.message ?? "Approved." } : { kind: "sent", message: j.message ?? "Sent back.", rule: j.rule });
+      setResult(path.includes("approve") ? { kind: "approved", message: j.message ?? "Approved.", demo: j.demo } : { kind: "sent", message: j.message ?? "Sent back.", rule: j.rule });
       router.refresh();
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Something went wrong. Nothing was changed.");
@@ -34,7 +34,7 @@ export function Decision({ plateId, version, canDecide, verdict, children }: { p
       <div className="learned" role="status">
         {result.kind === "approved" ? (
           <>
-            <strong>Approved. The plate is being published to the library.</strong>
+            <strong>{result.demo ? "Approved (demo copy, not published)." : "Approved. The plate is being published to the library."}</strong>
             <span className="muted">{result.message}</span>
           </>
         ) : (

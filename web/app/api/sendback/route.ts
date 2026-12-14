@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { getPlate } from "@/lib/data";
 import { blobReady, enqueue, forward } from "@/lib/inbox";
 import { demoDecide } from "@/lib/demo";
+import { teacherKeyOk } from "@/lib/teacher";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   try {
-    const j = (await req.json().catch(() => ({}))) as { plateId?: string; v?: number; note?: string };
+    const j = (await req.json().catch(() => ({}))) as { plateId?: string; v?: number; note?: string; key?: string };
     const note = (j.note ?? "").trim().slice(0, 600);
     if (!j.plateId) return NextResponse.json({ ok: false, error: "Which plate?" }, { status: 400 });
     if (note.length < 4) return NextResponse.json({ ok: false, error: "Add a short note so the tracer knows what to change." }, { status: 400 });
@@ -22,6 +23,7 @@ export async function POST(req: Request) {
       if (d.already) return NextResponse.json({ ok: false, error: "This demo plate has already been decided. Reset the demo to try again." }, { status: 409 });
       return NextResponse.json({ ok: true, demo: true, rule: d.rule ? { ...d.rule, id: `D${d.rule.n}` } : undefined, demoRule: true, message: "Saved as a demo rule only; the real tactile-rules skill is untouched." });
     }
+    if (!teacherKeyOk(j.key)) return NextResponse.json({ ok: false, error: "Teacher actions are locked on real plates. Try the gate yourself on the demo copy at /demo." }, { status: 403 });
     if (plate.state !== "awaiting_approval") return NextResponse.json({ ok: false, error: "This plate is not waiting for a decision any more. Reload to see where it is." }, { status: 409 });
     const payload = { plateId: plate.id, v: j.v ?? plate.versions.at(-1)?.v, note, task: plate.board?.tasks?.approve, by: "tvi" };
     const fwd = (await forward("/sendback", payload).catch(() => null)) as { rule?: { n: number; text: string } } | null;

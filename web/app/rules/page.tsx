@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getSnapshot, getText } from "@/lib/data";
 import { RoleChip, StatusChip } from "@/components/Chips";
 import { SampleBanner } from "@/components/SampleBanner";
+import { FactoryFiles } from "@/components/FactoryFiles";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Learned rules" };
@@ -106,6 +107,7 @@ export default async function Rules() {
           ))}
         </ol>
       </section>
+      <FactoryFiles />
     </div>
   );
 }
